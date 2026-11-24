@@ -1,0 +1,29 @@
+# Builds
+book/_build/
+_build/
+.teachbooks/
+latex/**/*.aux
+latex/**/*.log
+latex/**/*.out
+latex/**/*.fls
+latex/**/*.fdb_latexmk
+latex/**/*.synctex.gz
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# OS / editors
+.DS_Store
+.vscode/
+
+# Model checkpoints and datasets (too large for git)
+*.pt
+*.bin
+*.safetensors
+data/

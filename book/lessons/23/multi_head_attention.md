@@ -1,0 +1,10 @@
+# L23: Multi-Head Attention
+
+:::{admonition} Chapter under development
+:class: warning
+This chapter has not been written yet. The planned content from the course plan is below.
+:::
+
+- *Math:* Per-head projections, splitting $C=n_{\text{head}}\cdot d_{\text{head}}$, reshape/transpose gymnastics, output projection, $O(T^2 d)$ cost.
+- *GPT-2 Connection:* `c_attn` (fused QKV) and `c_proj`; 12 heads × 64 dims.
+- *Cite:* Vaswani et al. 2017.

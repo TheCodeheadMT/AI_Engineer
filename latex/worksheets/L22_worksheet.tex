@@ -1,0 +1,143 @@
+% L22 In-class worksheet: Self-Attention and Causal Masking
+% Student version:   pdflatex L22_worksheet.tex
+% Solutions version: pdflatex L22_worksheet_solutions.tex  (same source)
+% Compile from latex/worksheets/ with TEXINPUTS=..: so course.sty is found.
+\documentclass[11pt,letterpaper]{article}
+\usepackage{course}
+\renewcommand{\headtitle}{L22 Worksheet\ifsolutions\ -- Solutions\fi}
+
+\title{\textbf{\coursecode\ -- L22 Worksheet\ifsolutions\ Solutions\fi}\\[2pt]
+       \large Self-Attention and Causal Masking}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5cm}
+\noindent\textbf{Name: \underline{\hspace{7cm}} \hfill Section: \underline{\hspace{3cm}}}
+
+\medskip
+\noindent\textbf{Operation Watchtower.} Your cell is building a model that reads a stream of
+time-stamped field reports and predicts the next report. At decision time the model may use only
+reports that have \emph{already} arrived. Use $e \approx 2.718$ and round to three decimal places.
+
+\begin{enumerate}[leftmargin=*, itemsep=1.2em]
+
+% ---------------------------------------------------------------------
+\item \textbf{The averaging trick (2 min).} Three reports are embedded as
+$\vec{x}_1 = [6, 0]$, $\vec{x}_2 = [0, 3]$, $\vec{x}_3 = [3, 3]$.
+\begin{enumerate}[label=(\alph*)]
+  \item Write the $3\times 3$ matrix $A$ such that $Y = AX$ is the running average.
+  \item Compute $Y$.
+\end{enumerate}
+\answerspace{3cm}
+\begin{solution}
+(a) $A = \begin{bmatrix} 1 & 0 & 0\\ \tfrac12 & \tfrac12 & 0\\ \tfrac13 & \tfrac13 & \tfrac13\end{bmatrix}$.
+(b) $\vec{y}_1 = [6,0]$, $\vec{y}_2 = \tfrac12[6,3] = [3, 1.5]$, $\vec{y}_3 = \tfrac13[9,6] = [3, 2]$.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{Mask, then softmax (4 min).} One head produces the scaled scores
+\[
+S = \begin{bmatrix} 5 & 1 & 2 & 3\\ 3 & 3 & 9 & 9\\ 1 & 0 & 1 & 6\\ 0 & 0 & 0 & 0 \end{bmatrix}.
+\]
+\begin{enumerate}[label=(\alph*)]
+  \item Write $S + M$, where $M$ is the causal mask.
+  \item Compute the attention matrix $\softmax(S+M)$ row by row.
+  \item Row 2 contains two scores of 9. Explain why they have no effect.
+\end{enumerate}
+\answerspace{5cm}
+\begin{solution}
+(a) Entries above the diagonal become $-\infty$:
+$\begin{bmatrix} 5 & -\infty & -\infty & -\infty\\ 3 & 3 & -\infty & -\infty\\ 1 & 0 & 1 & -\infty\\ 0 & 0 & 0 & 0 \end{bmatrix}$.\\
+(b) Row 1: $[1,0,0,0]$. Row 2: $[0.5, 0.5, 0, 0]$.
+Row 3: $e^1, e^0, e^1 = 2.718, 1, 2.718$, sum $6.437$, so $[0.422, 0.155, 0.422, 0]$.
+Row 4: $[0.25, 0.25, 0.25, 0.25]$.\\
+(c) They are at positions $s = 3, 4 > t = 2$, which are in the future. The mask replaces them
+with $-\infty$ before the softmax, and $e^{-\infty} = 0$.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{Causal self-attention by hand (6 min).} After projection, with $d_k = 4$:
+
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$t$ & $\vec{q}_t$ & $\vec{k}_t$ & $\vec{v}_t$\\
+\midrule
+1 & $[3,0,0,0]$ & $[2,0,0,0]$ & $[4,0]$\\
+2 & $[2,2,9,0]$ & $[0,2,0,0]$ & $[0,4]$\\
+3 & $[2,0,2,0]$ & $[0,0,2,0]$ & $[2,6]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[label=(\alph*)]
+  \item Compute the scaled score matrix $S = QK\T / \sqrt{d_k}$.
+  \item Apply the causal mask and the softmax.
+  \item Compute the outputs $\vec{y}_1, \vec{y}_2, \vec{y}_3$.
+  \item \emph{Leakage check:} recompute $\vec{y}_2$ \emph{without} the mask. Which report does it copy?
+\end{enumerate}
+\answerspace{7cm}
+\begin{solution}
+(a) $\vec{q}_t\cdot\vec{k}_s = 2\,q_t[s]$, so $S_{ts} = q_t[s]$:
+$S = \begin{bmatrix} 3 & 0 & 0\\ 2 & 2 & 9\\ 2 & 0 & 2\end{bmatrix}$.\\
+(b) Row 1: $[1, 0, 0]$. Row 2: $[0.5, 0.5, 0]$.
+Row 3: $e^2, e^0, e^2 = 7.389, 1, 7.389$, sum $15.778$, so $[0.468, 0.063, 0.468]$.\\
+(c) $\vec{y}_1 = [4, 0]$; $\vec{y}_2 = 0.5[4,0] + 0.5[0,4] = [2, 2]$;
+$\vec{y}_3 = 0.468[4,0] + 0.063[0,4] + 0.468[2,6] = [2.810, 3.063]$.\\
+(d) Unmasked row 2 scores are $[2, 2, 9]$: $e^2, e^2, e^9 = 7.389, 7.389, 8103.1$, so the weights are
+$[0.001, 0.001, 0.998]$ and $\vec{y}_2 \approx [2.000, 5.993] \approx \vec{v}_3$. Position 2 copies the
+\emph{future} report 3 almost exactly.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{Shape tracing (2 min).} GPT-2 Medium uses $C = 1024$ and heads of size 64.
+A batch holds $B = 4$ sequences of $T = 512$ tokens. Fill in the shapes for one head.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Tensor & Shape \\
+\midrule
+\code{x} & \ifsolutions\shape{4, 512, 1024}\else\underline{\hspace{4cm}}\fi\\
+\code{q}, \code{k}, \code{v} & \ifsolutions\shape{4, 512, 64}\else\underline{\hspace{4cm}}\fi\\
+\code{scores}, \code{weights} & \ifsolutions\shape{4, 512, 512}\else\underline{\hspace{4cm}}\fi\\
+\code{y = weights @ v} & \ifsolutions\shape{4, 512, 64}\else\underline{\hspace{4cm}}\fi\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ---------------------------------------------------------------------
+\item \textbf{Debrief the code (3 min).} Each snippet tries to compute causal attention weights from
+\code{scores} of shape \shape{T, T}, with \code{tril = torch.tril(torch.ones(T, T))}.
+For each one, state whether it is correct. If it is not, explain what goes wrong.
+
+\begin{lstlisting}
+# A
+w = F.softmax(scores.masked_fill(tril == 0, float("-inf")), dim=-1)
+# B
+w = F.softmax(scores.masked_fill(tril.T == 0, float("-inf")), dim=-1)
+# C
+w = F.softmax(scores, dim=-1) * tril
+\end{lstlisting}
+\answerspace{4cm}
+\begin{solution}
+\textbf{A} is correct. \textbf{B} uses the transposed (upper-triangular) mask, so each position sees
+itself and the \emph{future} but not the past: maximal leakage. \textbf{C} masks after the softmax, so
+the rows no longer sum to 1 and the normalizer still depends on future scores.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{Why it is safe (3 min).} In two or three sentences, explain why $\vec{y}_2$ of a causal
+self-attention layer cannot depend on $\vec{x}_3$, even though $\vec{q}_2\cdot\vec{k}_3$ might be large.
+\answerspace{3.5cm}
+\begin{solution}
+$\vec{y}_2 = \sum_s \alpha_{2s}\vec{v}_s$. The mask sets $S_{23} = -\infty$, so
+$\alpha_{23} = 0$, and the normalizer sums only over $s \le 2$. Because $\vec{q}_2$, $\vec{k}_1$,
+$\vec{k}_2$, $\vec{v}_1$, $\vec{v}_2$ are computed from $\vec{x}_1, \vec{x}_2$ alone, no term in
+$\vec{y}_2$ involves $\vec{x}_3$, however large its score would have been.
+\end{solution}
+
+\end{enumerate}
+\end{document}

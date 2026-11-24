@@ -1,0 +1,18 @@
+# TeachBook build
+teachbooks                      # depends on jupyter-book v1
+git+https://github.com/TeachBooks/TeachBooks-Favourites
+sphinx_dropdown_toggle
+sphinx_apa_references
+sphinx_thebe
+sphinxcontrib-mermaid
+sphinxcontrib-bibtex
+myst-parser
+
+# Course code (gpt2_from_scratch) and notebooks
+numpy
+matplotlib
+torch
+tiktoken                        # reference tokenizer (L17)
+transformers                    # loading OpenAI's GPT-2 weights for verification (L27)
+datasets                        # pretraining data (L32)
+pytest

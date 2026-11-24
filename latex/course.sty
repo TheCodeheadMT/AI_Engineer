@@ -1,0 +1,74 @@
+% =====================================================================
+% course.sty -- shared preamble for AI Engineering: Building GPT-2
+% Used by worksheets, quizzes, and GRs so that notation matches the book.
+%
+% Usage:     \usepackage{course}   (compile from latex/, or add latex/ to TEXINPUTS)
+% Solutions: define \makesolutions before \input-ing a worksheet source;
+%            course.sty then turns \solutionstrue on automatically.
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{course}[2026/11/23 AI Engineering course macros]
+
+\RequirePackage[margin=1in]{geometry}
+\RequirePackage{amsmath,amssymb,amsthm}
+\RequirePackage{bm}
+\RequirePackage{booktabs,tabularx,array}
+\RequirePackage{enumitem}
+\RequirePackage[dvipsnames]{xcolor}
+\RequirePackage{listings}
+\RequirePackage{fancyhdr}
+\RequirePackage{hyperref}
+
+% ---------------------------------------------------------------------
+% Course identity (change in one place)
+% ---------------------------------------------------------------------
+\newcommand{\coursename}{AI Engineering: Building GPT-2}
+\newcommand{\coursecode}{CS 4XX}
+
+% ---------------------------------------------------------------------
+% Notation -- keep in sync with book/notation.md
+% ---------------------------------------------------------------------
+\newcommand{\R}{\mathbb{R}}
+\renewcommand{\vec}[1]{\mathbf{#1}}           % vectors: bold lowercase
+\newcommand{\T}{^{\top}}                        % transpose
+\DeclareMathOperator{\softmax}{softmax}
+\newcommand{\shape}[1]{\texttt{(#1)}}           % tensor shapes, e.g. \shape{B, T, C}
+\newcommand{\code}[1]{\texttt{#1}}
+
+% ---------------------------------------------------------------------
+% Solutions toggle: one source file produces both versions
+% ---------------------------------------------------------------------
+\newif\ifsolutions
+\solutionsfalse
+\ifdefined\makesolutions\solutionstrue\fi
+% The solution environment prints its body (in blue) only in the solutions version.
+\RequirePackage{environ}
+\NewEnviron{solution}{%
+  \ifsolutions\par\medskip{\color{RoyalBlue}\textbf{Solution.}\ \BODY\par}\medskip\fi}
+% \answerspace{3cm}: blank space in the student version, nothing in solutions
+\newcommand{\answerspace}[1]{\ifsolutions\else\vspace*{#1}\fi}
+
+% ---------------------------------------------------------------------
+% Code listings (Python)
+% ---------------------------------------------------------------------
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{NavyBlue}\bfseries,
+  commentstyle=\color{Gray}\itshape,
+  stringstyle=\color{BrickRed},
+  frame=single,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true
+}
+
+% ---------------------------------------------------------------------
+% Headers
+% ---------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\coursecode\ -- \coursename}
+\newcommand{\headtitle}{}
+\rhead{\headtitle}
+\cfoot{\thepage}

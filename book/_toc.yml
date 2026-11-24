@@ -1,0 +1,73 @@
+# Table of contents for the AI Engineering TeachBook.
+# Format: https://teachbooks.io/manual/features/external_toc.html
+
+format: jb-book
+root: intro.md
+
+parts:
+  - caption: Module 1 — Math & Machinery
+    numbered: false
+    chapters:
+    - file: lessons/01/shannon_gpt_2_language_model.md
+    - file: lessons/02/linear_algebra_i_vectors_dot.md
+    - file: lessons/03/linear_algebra_ii_matrices_tensors.md
+    - file: lessons/04/calculus_learning_derivatives_gradients_chain.md
+    - file: lessons/05/probability_information_theory_language.md
+    - file: lessons/06/optimization_loss_landscapes_gradient_descent.md
+    - file: lessons/07/automatic_differentiation_i_computational_graphs.md
+    - file: lessons/08/automatic_differentiation_ii_tensors_neural.md
+    - file: lessons/09/workshop_review_module_1.md
+    - file: lessons/10/GR1.md
+  - caption: Module 2 — Neural Language Models
+    numbered: false
+    chapters:
+    - file: lessons/11/statistical_language_models_n_grams.md
+    - file: lessons/12/bigram_model_as_neural_network.md
+    - file: lessons/13/embeddings_neural_probabilistic_language_model.md
+    - file: lessons/14/training_dynamics_activations_initialization.md
+    - file: lessons/15/normalization_residual_connections.md
+    - file: lessons/16/generalization_overfitting_regularization_evaluation.md
+    - file: lessons/17/tokenization_byte_pair_encoding.md
+    - file: lessons/18/sequence_models_their_limits_rnns.md
+    - file: lessons/19/workshop_review_module_2.md
+    - file: lessons/20/GR2.md
+  - caption: Module 3 — The Transformer
+    numbered: false
+    chapters:
+    - file: lessons/21/attention_i_soft_lookup_scaled.md
+    - file: lessons/22/self_attention_causal_masking.md
+      sections:
+      - file: lessons/22/self_attention_causal_masking_nb.ipynb
+    - file: lessons/23/multi_head_attention.md
+    - file: lessons/24/positional_information.md
+    - file: lessons/25/transformer_block_residual_stream.md
+    - file: lessons/26/gpt_architecture_gpt_1_gpt.md
+    - file: lessons/27/build_session_i_assembling_gpt.md
+    - file: lessons/28/decoding_language_model_generates_text.md
+    - file: lessons/29/optimizers_schedules_transformers.md
+    - file: lessons/30/workshop_review_module_3.md
+    - file: lessons/31/GR3.md
+  - caption: Module 4 — Training GPT-2 at Scale
+    numbered: false
+    chapters:
+    - file: lessons/32/data_pretraining.md
+    - file: lessons/33/efficient_training_i_gpus_flops.md
+    - file: lessons/34/efficient_training_ii_flashattention_compilation.md
+    - file: lessons/35/scaling_laws.md
+    - file: lessons/36/build_session_ii_pretraining_our.md
+    - file: lessons/37/evaluating_language_models.md
+    - file: lessons/38/base_model_assistant_fine_tuning.md
+    - file: lessons/39/interpretability_limitations_responsible_release.md
+    - file: lessons/40/capstone_workshop.md
+    - file: lessons/41/capstone_presentations.md
+  - caption: Worksheets
+    chapters:
+    - file: worksheets/worksheets.md
+  - caption: Examples
+    chapters:
+    - file: exercises/L22.md
+  - caption: Reference
+    chapters:
+    - file: notation.md
+    - file: terms.md
+    - file: references.md
