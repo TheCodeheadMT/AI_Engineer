@@ -12,6 +12,17 @@ Notation is kept consistent across the course. Vectors are bold lowercase ($\mat
 | $d_k$ | `hs`, `head_size` | Query/key size of one attention head | 64 |
 | $V$ | `vocab_size` | Number of tokens in the vocabulary | 50,257 |
 
+## The GPT-2 Course Map
+
+Every chapter refers to the course map introduced in {ref}`course-map`. Components keep the same number everywhere: ① tokenizer, ② token embedding, ③ position embedding, ④ Transformer block, ⑤ LayerNorm, ⑥ causal self-attention (parts ⑥a–⑥h), ⑦ MLP (parts ⑦a–⑦c), ⑧ residual stream, ⑨ LM head, ⑩ softmax, ⑪ next-token objective, ⑫ training loop. Blue boxes have learned weights, white boxes are fixed operations, yellow boxes are LayerNorm, and the green line is the residual stream.
+
+:::{figure} figures/gpt2_map/gpt2_map.svg
+:class: dark-light
+:width: 100%
+
+The GPT-2 course map.
+:::
+
 (notation-l22)=
 ## L22: Self-Attention and Causal Masking
 

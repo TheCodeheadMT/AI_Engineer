@@ -268,10 +268,18 @@ The score matrix has $T^2$ entries, so attention costs $O(T^2 d_k)$ time and $O(
 
 ## In Context: The GPT-2 Connection
 
+:::{figure} ../../figures/gpt2_map/L22.svg
+:class: dark-light
+:name: map-l22
+:width: 60%
+
+This lesson on the GPT-2 course map ({ref}`introduced in Lesson 1 <course-map>`): panel C, causal self-attention ⑥. Today's parts are the scores ⑥c, the causal mask ⑥d, the softmax ⑥e, and the weighted sum ⑥f. Lesson 21 supplied the projections ⑥a; Lesson 23 adds the heads ⑥b, ⑥g and the output projection ⑥h.
+:::
+
 :::{admonition} GPT-2 Connection
 :class: hint
 
-**Where it lives.** Every one of GPT-2's 12 Transformer blocks begins with causal self-attention. In GPT-2 (124M), $C = 768$, and attention is split into 12 heads of size $64$ (Lesson 23). The head you build today is exactly one of those 144 heads.
+**Where it lives.** Every one of GPT-2's 12 Transformer blocks ④ contains causal self-attention ⑥, right after its first LayerNorm ⑤. In GPT-2 (124M), $C = 768$, and attention is split into 12 heads of size $64$ (Lesson 23). The head you build today is exactly one of those 144 heads.
 
 **How OpenAI wrote the mask.** The original GPT-2 TensorFlow code builds a lower-triangular matrix `b` and applies it with `w = w*b - 1e10*(1-b)` before the softmax {footcite:p}`openai2019gpt2code`. This replaces future scores with $-10^{10}$, a large finite stand-in for $-\infty$ that has the same effect after exponentiation.
 

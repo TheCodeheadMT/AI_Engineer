@@ -20,6 +20,8 @@ flowchart LR
     M4 -.- D4["GPT-2 pretrained<br/>from scratch"]
 ```
 
+Lesson 1 introduces the **course map**, a single figure of GPT-2 that every chapter zooms into to show which piece of the model it builds ({ref}`course-map`).
+
 ## How Each Chapter Is Organized
 
 | Section | What you will find |
@@ -28,7 +30,7 @@ flowchart LR
 | **Lesson Objectives** | What you should be able to do after the lesson |
 | **The Math** | Definitions, derivations, and citations to the original sources |
 | **Worked Examples** | Numbered examples you can follow by hand |
-| **GPT-2 Connection** | Exactly where the concept appears inside GPT-2 |
+| **GPT-2 Connection** | Exactly where the concept appears inside GPT-2, with a zoomed view of the course map |
 | **Code** | A companion notebook and the module it adds to `gpt2_from_scratch` |
 | **Summary & References** | Key points, glossary terms, and the works cited |
 
