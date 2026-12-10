@@ -27,3 +27,10 @@ venv/
 *.bin
 *.safetensors
 data/
+latex/**/*.pdf
+
+# Node (slide builder)
+node_modules/
+
+# Generated slide figures (tools/slides/prepare_assets.py)
+slides/assets/

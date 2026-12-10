@@ -68,6 +68,7 @@ parts:
     - file: exercises/L22.md
   - caption: Reference
     chapters:
+    - file: toy_environment.md
     - file: notation.md
     - file: terms.md
     - file: references.md

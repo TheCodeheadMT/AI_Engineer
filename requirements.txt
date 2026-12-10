@@ -16,3 +16,7 @@ tiktoken                        # reference tokenizer (L17)
 transformers                    # loading OpenAI's GPT-2 weights for verification (L27)
 datasets                        # pretraining data (L32)
 pytest
+
+# Slide-building (tools/slides/build.sh): theme post-processing and figures
+lxml
+Pillow
