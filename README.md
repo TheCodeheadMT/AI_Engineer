@@ -4,6 +4,7 @@ An undergraduate course for computer science and data science students. Students
 
 * **Course plan:** [`COURSE_PLAN.md`](COURSE_PLAN.md) — 41 lessons in four modules, the assessment schedule, and design decisions.
 * **Decisions and workflow:** [`DECISIONS.md`](DECISIONS.md) — every course-wide decision and where it is enforced; [`WORKFLOW.md`](WORKFLOW.md) — how a lesson is built and when it is done; [`ALIGNMENT.md`](ALIGNMENT.md) — what each lesson teaches and tests; [`STYLE.md`](STYLE.md) — voice, readability, history and current events.
+* **Working together:** [`CONTRIBUTING.md`](CONTRIBUTING.md) — setup and the branch/PR flow; [`STATUS.md`](STATUS.md) — who is building what; [`CLAUDE.md`](CLAUDE.md) — project context for Claude Code. Start a Claude Code session with `/resume_work`.
 * **Book source:** [`book/`](book/) — chapters (MyST Markdown), companion notebooks, Examples pages, glossary, notation, and `references.bib`.
 * **Course codebase:** [`gpt2_from_scratch/`](gpt2_from_scratch/) — grows one lesson at a time; tests are in [`tests/`](tests/).
 * **Slides:** [`slides/`](slides/) — PowerPoint lecture decks, generated from [`tools/slides/`](tools/slides/).
@@ -17,7 +18,7 @@ Instructor-only material (homework solutions, quizzes, and GRs) is kept outside 
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-lock.txt   # exact versions (requirements.txt = direct deps)
 teachbooks build book          # HTML output in book/_build/html
 python -m pytest tests         # course codebase tests
 ```

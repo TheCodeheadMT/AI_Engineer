@@ -34,3 +34,7 @@ node_modules/
 
 # Generated slide figures (tools/slides/prepare_assets.py)
 slides/assets/
+
+# Office lock files
+.~lock.*#
+~$*

@@ -293,3 +293,41 @@ def test_no_markdown_link_with_query_ampersand(n):
     link's later query parameters. Such links are written as inline HTML instead."""
     bad = re.findall(r"\]\((https?://[^)\s]*&[^)\s]*)\)", CHAPTERS[n].read_text())
     assert not bad, f"L{n:02d} has Markdown links with '&': {bad}"
+
+
+# --- D18 collaboration: the status board ---------------------------------------
+
+def _status_rows() -> dict[int, list[str]]:
+    rows = {}
+    for line in (ROOT / "STATUS.md").read_text().splitlines():
+        m = re.match(r"\| L(\d\d) \|", line)
+        if m:
+            rows[int(m.group(1))] = [c.strip() for c in line.strip().strip("|").split("|")]
+    return rows
+
+
+def test_status_board_lists_every_lesson():
+    """D18: STATUS.md has one row per lesson."""
+    assert sorted(_status_rows()) == sorted(CHAPTERS)
+
+
+@pytest.mark.parametrize("n", sorted(CHAPTERS))
+def test_status_board_matches_chapters(n):
+    """D18: a finished chapter is 👀 In review or ✅ Done; ✅ Done needs a finished chapter;
+    a claimed lesson (🚧 or 👀) names its owner."""
+    _, _, status, owner, _ = _status_rows()[n]
+    if n in FINISHED:
+        assert status.startswith(("👀", "✅")), f"L{n:02d} chapter is finished but STATUS.md says {status!r}"
+    else:
+        assert not status.startswith("✅"), f"L{n:02d} is marked Done but its chapter is still a stub"
+    if status.startswith(("🚧", "👀")):
+        assert owner, f"L{n:02d} is claimed ({status}) but has no Owner in STATUS.md"
+
+
+def test_status_board_claimed_assessments_have_owner():
+    """D18: an assessment row that is claimed (🚧 or 👀) names its owner."""
+    text = (ROOT / "STATUS.md").read_text().split("## Assessments", 1)[1].split("## Handoff Log", 1)[0]
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 5 and cells[2].startswith(("🚧", "👀")):
+            assert cells[3], f"{cells[0]} is claimed ({cells[2]}) but has no Owner in STATUS.md"
