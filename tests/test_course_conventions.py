@@ -285,3 +285,11 @@ def test_applications_include_a_current_event(n):
     years = _bib_years()
     recent = [k for k in _cited(apps) if years.get(k, 0) >= CURRENT_SINCE]
     assert recent, f"L{n:02d} Applications cites nothing from {CURRENT_SINCE} or later"
+
+
+@pytest.mark.parametrize("n", sorted(CHAPTERS))
+def test_no_markdown_link_with_query_ampersand(n):
+    """D16: MyST 3.0 double-escapes '&' in a Markdown link target, which breaks the
+    link's later query parameters. Such links are written as inline HTML instead."""
+    bad = re.findall(r"\]\((https?://[^)\s]*&[^)\s]*)\)", CHAPTERS[n].read_text())
+    assert not bad, f"L{n:02d} has Markdown links with '&': {bad}"

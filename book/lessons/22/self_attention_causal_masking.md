@@ -299,8 +299,8 @@ This lesson on the GPT-2 course map ({ref}`introduced in Lesson 1 <course-map>`)
 
 Open this lesson's parts in the interactive GPT-2 Explorer (a fork of Transformer Explainer{footcite:p}`cho2026transformer`). *GPT-2* runs the real 124M model on any text; *WT-GPT* runs the course's Watchtower Net model with the same numbers as the examples here.
 
-* Masked Self Attention (⑥c ⑥d ⑥e): [GPT-2](https://thecodeheadmt.github.io/gpt2-explorer/?step=masked-self-attention) · [WT-GPT](https://thecodeheadmt.github.io/gpt2-explorer/wt-gpt?step=masked-self-attention&ex=contact+north+armor)
-* Attention Output & Concatenation (⑥f ⑥b/⑥g ⑥h): [GPT-2](https://thecodeheadmt.github.io/gpt2-explorer/?step=output-concatenation) · [WT-GPT](https://thecodeheadmt.github.io/gpt2-explorer/wt-gpt?step=output-concatenation&ex=contact+north+armor)
+* Masked Self Attention (⑥c ⑥d ⑥e): [GPT-2](https://thecodeheadmt.github.io/gpt2-explorer/?step=masked-self-attention) · <a href="https://thecodeheadmt.github.io/gpt2-explorer/wt-gpt?step=masked-self-attention&amp;ex=contact+north+armor">WT-GPT</a>
+* Attention Output & Concatenation (⑥f ⑥b/⑥g ⑥h): [GPT-2](https://thecodeheadmt.github.io/gpt2-explorer/?step=output-concatenation) · <a href="https://thecodeheadmt.github.io/gpt2-explorer/wt-gpt?step=output-concatenation&amp;ex=contact+north+armor">WT-GPT</a>
 :::
 <!-- explorer:end -->
 

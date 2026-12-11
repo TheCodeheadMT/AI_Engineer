@@ -36,7 +36,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 import gpt2_map  # noqa: E402
 from gpt2_from_scratch import toy  # noqa: E402
 
-BOOK_URL = "https://thecodeheadmt.github.io/AI_Engineer"
+# The TeachBooks deploy publishes the main branch at /main/; the site root only
+# redirects there through a 404 page, so link to /main/ directly.
+BOOK_URL = "https://thecodeheadmt.github.io/AI_Engineer/main"
 EXPLORER_URL = "https://thecodeheadmt.github.io/gpt2-explorer"
 
 # Explorer tour step id -> course-map keys it shows. The step ids and titles
@@ -190,6 +192,15 @@ def steps_for_lesson(n: int) -> list[str]:
     return [step for step, keys in STEPS.items() if n in lessons_for(keys)]
 
 
+def _link(text: str, url: str) -> str:
+    """A link for the chapter. MyST 3.0 escapes '&' in a Markdown link target twice
+    (the built page gets '&amp;amp;', which drops every parameter after the first),
+    so a URL with a query '&' is written as inline HTML with '&' escaped once."""
+    if "&" in url:
+        return f'<a href="{url.replace("&", "&amp;")}">{text}</a>'
+    return f"[{text}]({url})"
+
+
 def explore_block(n: int) -> str | None:
     """The chapter's "Explore It" box, or None if no explorer step shows its parts."""
     steps = steps_for_lesson(n)
@@ -210,9 +221,9 @@ def explore_block(n: int) -> str | None:
     for step in steps:
         keys = set(STEPS[step])
         built = bool(keys & set(WT_BUILT))
-        links = [f"[GPT-2]({explorer_url(step)})"]
+        links = [_link("GPT-2", explorer_url(step))]
         if built:
-            links.append(f"[WT-GPT]({explorer_url(step, wt=True, example=LESSON_EXAMPLE.get(n))})")
+            links.append(_link("WT-GPT", explorer_url(step, wt=True, example=LESSON_EXAMPLE.get(n))))
         comps = " ".join(gpt2_map.LABELS[k].split(" ", 1)[0] for k in STEPS[step])
         lines.append(f"* {titles[step]} ({comps}): " + " · ".join(links))
     lines += [":::", END]
