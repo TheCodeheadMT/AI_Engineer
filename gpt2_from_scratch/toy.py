@@ -162,6 +162,42 @@ EMBED = {
 }
 
 # ---------------------------------------------------------------------------
+# L02: vectors, dot products, cosine similarity and projection on the table
+# above. Plain lists, so every value can be checked against a hand calculation.
+# ---------------------------------------------------------------------------
+def vec(x) -> list[float]:
+    """A word's embedding, or a vector given directly."""
+    return list(EMBED[x]) if isinstance(x, str) else list(x)
+
+
+def dot(a, b) -> float:
+    """Dot product a . b = sum of a_i * b_i (L02, Example 2.2)."""
+    return sum(x * y for x, y in zip(vec(a), vec(b)))
+
+
+def norm(a) -> float:
+    """Length ||a|| = sqrt(a . a) (L02, Example 2.1)."""
+    return dot(a, a) ** 0.5
+
+
+def cosine(a, b) -> float:
+    """Cosine similarity a . b / (||a|| ||b||) (L02, Example 2.3)."""
+    return dot(a, b) / (norm(a) * norm(b))
+
+
+def project(a, onto) -> list[float]:
+    """Projection of a onto the direction of `onto`: (a . u / u . u) u (L02, Example 2.4)."""
+    u = vec(onto)
+    c = dot(a, u) / dot(u, u)
+    return [c * x for x in u]
+
+
+def nearest(word: str) -> list[tuple[str, float]]:
+    """The other words ranked by cosine similarity to `word`, most similar first."""
+    return sorted(((w, cosine(word, w)) for w in VOCAB if w != word), key=lambda p: (-p[1], STOI[p[0]]))
+
+
+# ---------------------------------------------------------------------------
 # ⑥ Attention head 1 of WT-GPT (head size 1, so the scale sqrt(hs) = 1).
 #   query = half the "place" coordinate:  a sector word asks "was there a threat?"
 #   key   = the "threat" coordinate:      every word advertises its threat level
@@ -176,7 +212,7 @@ HEAD1 = {
 
 TOY_LESSONS = {
     "L01": "Vocabulary, the log; next-word distributions, the chain rule, and sampling by counting",
-    "L02": "Embedding table: dot products, cosine similarity (= dot / 5)",
+    "L02": "Embedding table: norms, dot products, cosine similarity (= dot / 5), projection, orthogonal and opposite words",
     "L03": "Shapes: a batch of transmissions as a (B, T, C) tensor",
     "L05": "Entropy and cross-entropy of the next-word distribution",
     "L11": "Bigram counts from the log; the north -> ? ambiguity",

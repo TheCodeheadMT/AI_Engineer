@@ -12,6 +12,8 @@ parts:
       sections:
       - file: lessons/01/shannon_gpt_2_language_model_nb.ipynb
     - file: lessons/02/linear_algebra_i_vectors_dot.md
+      sections:
+      - file: lessons/02/linear_algebra_i_vectors_dot_nb.ipynb
     - file: lessons/03/linear_algebra_ii_matrices_tensors.md
     - file: lessons/04/calculus_learning_derivatives_gradients_chain.md
     - file: lessons/05/probability_information_theory_language.md
@@ -68,6 +70,7 @@ parts:
   - caption: Examples
     chapters:
     - file: exercises/L01.md
+    - file: exercises/L02.md
     - file: exercises/L22.md
   - caption: Reference
     chapters:

@@ -84,7 +84,7 @@ In words, a word asks a question in proportion to its *place* coordinate ("was t
 | Lesson | What the Watchtower Net is used for |
 |---|---|
 | L01 | Counting next-word distributions from the log, the chain rule, and sampling reports (full context vs. one word back) |
-| L02 | Dot products and cosine similarity on the embedding table |
+| L02 | Lengths, dot products, cosine similarity and projection on the embedding table |
 | L03 | A batch of transmissions as a `(B, T, C)` tensor |
 | L05 | Entropy and cross-entropy of the next-word distribution |
 | L11 | Bigram counts from the log, and the `north → ?` ambiguity |

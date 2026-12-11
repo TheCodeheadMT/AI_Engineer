@@ -38,6 +38,23 @@ The GPT-2 course map.
 | $u \sim \mathcal{U}(0, 1)$ | Uniform random draw used to sample a token by the inverse CDF |
 | `<eot>` | End-of-transmission token, the Watchtower Net's `<|endoftext|>` |
 
+(notation-l02)=
+## L02: Linear Algebra I: Vectors, Dot Products, and Similarity
+
+| Notation | Definition |
+| --- | --- |
+| $\mathbf{a} = [a_1, \dots, a_C]$ | A vector with $C$ entries (bold lower case); $a_i$ is entry $i$ |
+| $C$ | Embedding width: 2 in WT-GPT, 768 in GPT-2 |
+| $\mathbf{e}_w$ | The embedding of token $w$, a row of the embedding table |
+| $\mathbf{a} + \mathbf{b}$, $c\,\mathbf{a}$ | Vector sum (entry by entry) and scalar multiple |
+| $\lVert \mathbf{a} \rVert$ | Norm (length): $\sqrt{\sum_i a_i^2}$ |
+| $\mathbf{a} \cdot \mathbf{b}$ | Dot product: $\sum_i a_i b_i = \lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert \cos\theta$ |
+| $\theta$ | The angle between two vectors |
+| $\cos(\mathbf{a}, \mathbf{b})$ | Cosine similarity: $\mathbf{a} \cdot \mathbf{b} / (\lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert)$ |
+| $\operatorname{proj}_{\mathbf{u}} \mathbf{a}$ | Projection of $\mathbf{a}$ onto $\mathbf{u}$: $(\mathbf{a} \cdot \mathbf{u} / \mathbf{u} \cdot \mathbf{u})\, \mathbf{u}$ |
+| `wte`, `wpe` | GPT-2's token embedding ② $(50{,}257 \times 768)$ and position embedding ③ $(1024 \times 768)$ |
+| `a @ b` | Dot product of two vectors in NumPy and PyTorch |
+
 (notation-l22)=
 ## L22: Self-Attention and Causal Masking
 
