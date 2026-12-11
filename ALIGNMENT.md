@@ -31,6 +31,22 @@ Remaining for L01:
 
 - No homework covers L01; HW1 starts at L02. GR1 items for L01 are written when GR1 is built.
 
+### L02: Linear Algebra I: Vectors, Dot Products, and Similarity
+
+Built 2026-12-11. All hand calculations use the Watchtower embedding table (`toy.dot`, `norm`, `cosine`, `project`, `nearest`), and every quoted value is pinned in `tests/test_toy.py`. The GPT-2 numbers (cos(" north", " south") 0.893, row lengths 2.45 to 6.32) come from the run notebook.
+
+| Objective | Chapter | Slides | Examples page | Worksheet | HW | Quiz 1 | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| O1 Vectors: length, sum, scalar multiple, average | §Vectors, Ex 2.1 | "Seven words, seven arrows" | P1 | WS1 | — | MC1, Matching | ✅ |
+| O2 Dot product, algebraic and geometric; its sign | §The Dot Product, Ex 2.2 | "The dot product…", "contact against every word" | P2, P3 | WS2 | — | MC2, MC3, Matching | ✅ |
+| O3 Cosine similarity, nearest neighbors, when dot = cosine | §Cosine Similarity, Ex 2.3 | "Cosine similarity: divide by both lengths" | P4, P5 | WS3 | — | MC4, MC5, Matching, SA2 | ✅ |
+| O4 Projection and orthogonality | §Projection and Orthogonality, Ex 2.4 | "Projection: the part that points along" | P6, P7 | WS4 | — | MC6, Matching, SA1 | ✅ |
+| O5 ② ③ ⑥c on the map; attention scores as dot products; GPT-2 embeddings | §GPT-2 Connection, Ex 2.5, notebook | "Every token becomes a vector", "An attention score is a dot product", "GPT-2's table" | P8, P9 | WS5 | — | MC7, SA3 | ✅ |
+
+Remaining for L02:
+
+- HW1 and GR1 items for L02 are written when HW1 and GR1 are built.
+
 ### L22: Self-Attention and Causal Masking
 
 Realigned 2026-12-10. All hand calculations use "contact north armor" and other Watchtower transmissions with WT-GPT head 1, and every quoted value is pinned in `tests/test_toy.py`.

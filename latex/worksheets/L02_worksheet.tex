@@ -1,0 +1,103 @@
+% L02 In-class worksheet: Linear Algebra I: Vectors, Dot Products, and Similarity
+% Build both PDFs:   tools/build_worksheets.sh L02   (Tectonic; writes to book/worksheets/)
+% Student version:   L02_worksheet.tex
+% Solutions version: L02_worksheet_solutions.tex  (same source, \solutionstrue)
+% course.sty lives in latex/; the build script puts it on the search path.
+\documentclass[11pt,letterpaper]{article}
+\usepackage{course}
+\renewcommand{\headtitle}{L02 Worksheet\ifsolutions\ -- Solutions\fi}
+
+\title{\textbf{\coursecode\ -- L02 Worksheet\ifsolutions\ Solutions\fi}\\[2pt]
+       \large Linear Algebra I: Vectors, Dot Products, and Similarity}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5cm}
+\noindent\textbf{Name: \underline{\hspace{7cm}} \hfill Section: \underline{\hspace{3cm}}}
+
+\medskip
+\noindent\textbf{Operation True Bearing.} WT-GPT stores every radio word as an arrow with two numbers,
+\emph{threat} and \emph{place}. The TOC asks you to check how the model sees the word \code{over} before
+the next exercise. Use the embedding table below. Every row has length $\sqrt5$. Give decimals to three places.
+
+\begin{center}
+\begin{tabular}{lccccccc}
+word & \code{contact} & \code{clear} & \code{north} & \code{south} & \code{armor} & \code{over} & \code{<eot>}\\
+$\mathbf{e}$ & $[2, 1]$ & $[-2, 1]$ & $[1, 2]$ & $[-1, 2]$ & $[2, -1]$ & $[1, -2]$ & $[-1, -2]$\\
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[leftmargin=*, itemsep=1.2em]
+
+% ---------------------------------------------------------------------
+\item \textbf{Plot and add (3 min).} \emph{Mirrors Example 2.1.}
+\begin{enumerate}[label=(\alph*)]
+  \item Compute $\mathbf{e}_{\code{armor}} + \mathbf{e}_{\code{over}}$ and its length.
+  \item Compute the average of \code{armor} and \code{over}. Is it on the circle of radius $\sqrt5$?
+\end{enumerate}
+\answerspace{2.5cm}
+\begin{solution}
+(a) $[2 + 1, -1 - 2] = [3, -3]$, length $\sqrt{18} = 3\sqrt2 = 4.243$.\\
+(b) $[1.5, -1.5]$, length $\sqrt{4.5} = 2.121 < 2.236$. Not on the circle: the average of two different directions is shorter.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{Take bearings from \code{over} (4 min).} \emph{Mirrors Example 2.2.}
+\begin{enumerate}[label=(\alph*)]
+  \item Compute $\mathbf{e}_{\code{over}} \cdot \mathbf{e}_w$ for all seven words.
+  \item Which words point the same general way as \code{over}, which are at right angles to it, and which point away?
+\end{enumerate}
+\answerspace{3cm}
+\begin{solution}
+(a) With $\mathbf{e}_{\code{over}} = [1, -2]$: \code{contact} $0$, \code{clear} $-4$, \code{north} $-3$, \code{south} $-5$,
+\code{armor} $4$, \code{over} $5$, \code{<eot>} $3$.\\
+(b) Same way: \code{armor}, \code{<eot>}. Right angles: \code{contact}. Away: \code{clear}, \code{north}, \code{south}.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{Find the nearest word (4 min).} \emph{Mirrors Example 2.3.}
+\begin{enumerate}[label=(\alph*)]
+  \item Rank the other six words by cosine similarity to \code{over}.
+  \item Name the nearest neighbor of \code{over} and its exact opposite.
+  \item A teammate divides $\mathbf{e}_{\code{over}} \cdot [3, -3]$ by 5 to get the cosine with the sum from problem 1. Is that right? Explain.
+\end{enumerate}
+\answerspace{3.5cm}
+\begin{solution}
+(a) Divide each dot product by 5: \code{armor} $0.8$, \code{<eot>} $0.6$, \code{contact} $0$, \code{north} $-0.6$,
+\code{clear} $-0.8$, \code{south} $-1$.\\
+(b) Nearest: \code{armor}. Opposite: \code{south} ($\cos = -1$).\\
+(c) No. The shortcut needs both lengths to be $\sqrt5$, and $\lVert[3, -3]\rVert = 3\sqrt2$. The correct value is
+$9 / (\sqrt5 \cdot 3\sqrt2) = 0.949$.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{Split \code{over} along \code{armor} (4 min).} \emph{Mirrors Example 2.4.}
+\begin{enumerate}[label=(\alph*)]
+  \item Compute $\operatorname{proj}_{\code{armor}} \mathbf{e}_{\code{over}}$.
+  \item Compute the remainder and show that it is orthogonal to \code{armor}.
+\end{enumerate}
+\answerspace{3cm}
+\begin{solution}
+(a) $\mathbf{e}_{\code{over}} \cdot \mathbf{e}_{\code{armor}} = 2 + 2 = 4$ and $\mathbf{e}_{\code{armor}} \cdot \mathbf{e}_{\code{armor}} = 5$,
+so the projection is $\tfrac45 [2, -1] = [1.6, -0.8]$.\\
+(b) $[1, -2] - [1.6, -0.8] = [-0.6, -1.2]$, and $[-0.6, -1.2] \cdot [2, -1] = -1.2 + 1.2 = 0$.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{From WT-GPT to GPT-2 (3 min).} \emph{Mirrors Example 2.5.} WT-GPT's head 1 gives each word the query
+$q = \mathbf{e} \cdot [0, \tfrac12]$ and the key $k = \mathbf{e} \cdot [1, 0]$; a score is $q\,k$.
+\begin{enumerate}[label=(\alph*)]
+  \item In ``clear south'', compute the query of \code{south} and its scores against \code{clear} and against itself.
+  \item GPT-2's token-embedding table \code{wte} has one row of 768 numbers for each of 50,257 tokens. Write its shape, and say how many multiplications one attention score takes in a head of size 64.
+\end{enumerate}
+\answerspace{3cm}
+\begin{solution}
+(a) $q = [-1, 2] \cdot [0, \tfrac12] = 1$. Keys: \code{clear} $-2$, \code{south} $-1$. Scores: $1 \cdot (-2) = -2$ and
+$1 \cdot (-1) = -1$. Both are negative: after an all-clear there is no threat for \code{south} to attend to.\\
+(b) \shape{50257, 768}. One score is a dot product of two 64-number vectors: 64 multiplications (and 63 additions).
+\end{solution}
+
+\end{enumerate}
+\end{document}

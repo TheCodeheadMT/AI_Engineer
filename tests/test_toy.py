@@ -216,3 +216,122 @@ def test_l01_quiz_values():
     assert toy.sample([0.10, 0.80, 0.70, 0.30, 0.30], order=1) == "contact south over"
     F = __import__("fractions").Fraction
     assert F(toy.sequence_prob("contact south armor over")).limit_denominator(100) == F(1, 6)
+
+
+# --- L02: vectors, dot products, cosine similarity, projection ----------------
+
+def _close(a, b, tol=1e-9):
+    return all(abs(x - y) < tol for x, y in zip(a, b))
+
+
+def test_l02_example_2_1_norms_sums():
+    assert all(abs(toy.norm(w) - 5 ** 0.5) < 1e-12 for w in toy.VOCAB)  # every row has length sqrt(5)
+    s = [a + b for a, b in zip(toy.vec("contact"), toy.vec("north"))]
+    assert s == [3, 3] and abs(toy.norm(s) - 3 * 2 ** 0.5) < 1e-12   # 4.243: sums leave the circle
+    assert [x / 2 for x in s] == [1.5, 1.5]                            # average = L22's y_2 running mean
+    assert [2 * x for x in toy.vec("contact")] == [4, 2]
+
+
+def test_l02_example_2_2_dots_with_contact():
+    assert [toy.dot("contact", w) for w in toy.VOCAB] == [5, -3, 4, 0, 3, 0, -4]
+
+
+def test_l02_example_2_3_cosine_and_neighbours():
+    got = [(w, round(c, 4)) for w, c in toy.nearest("contact")]
+    assert got == [("north", 0.8), ("armor", 0.6), ("south", 0.0), ("over", 0.0), ("clear", -0.6), ("<eot>", -0.8)]
+    assert abs(toy.cosine("north", "<eot>") + 1) < 1e-12               # exactly opposite
+    assert abs(toy.cosine([3, 3], "armor") - 1 / 10 ** 0.5) < 1e-12    # 0.316, not dot/5 = 0.6
+    assert toy.dot([3, 3], "armor") / 5 == 0.6
+
+
+def test_l02_example_2_4_projection_orthogonality():
+    assert _close(toy.project("north", "contact"), [1.6, 0.8])
+    r = [a - b for a, b in zip(toy.vec("north"), toy.project("north", "contact"))]
+    assert _close(r, [-0.6, 1.2]) and abs(toy.dot(r, "contact")) < 1e-12
+    assert toy.project("north", [1, 0]) == [1.0, 0.0]                  # threat coordinate = head-1 key
+    V = toy.VOCAB
+    orth = [(a, b) for i, a in enumerate(V) for b in V[i + 1:] if toy.dot(a, b) == 0]
+    assert orth == [("contact", "south"), ("contact", "over"), ("clear", "north"),
+                    ("clear", "<eot>"), ("north", "armor"), ("armor", "<eot>")]
+    opp = [(a, b) for i, a in enumerate(V) for b in V[i + 1:] if abs(toy.cosine(a, b) + 1) < 1e-12]
+    assert opp == [("clear", "armor"), ("north", "<eot>"), ("south", "over")]
+
+
+def test_l02_example_2_5_attention_scores_are_dots():
+    q = toy.dot("north", toy.HEAD1["w_q"])
+    assert q == 1.0
+    assert [q * toy.dot(w, toy.HEAD1["w_k"]) for w in ["contact", "clear"]] == [2.0, -2.0]
+    assert 12 * 1024 * 1024 == 12_582_912                              # scores per layer, T = 1024
+
+
+def test_l02_practice_values():
+    # P1
+    assert [a + b for a, b in zip(toy.vec("south"), toy.vec("over"))] == [0, 0]
+    avg = [(a + b) / 2 for a, b in zip(toy.vec("clear"), toy.vec("south"))]
+    assert avg == [-1.5, 1.5] and abs(toy.norm(avg) - 2.1213) < 1e-4
+    # P2
+    assert [toy.dot("clear", w) for w in toy.VOCAB] == [-3, 5, 0, 4, -5, -4, 0]
+    # P3 angles
+    import math
+    assert round(math.degrees(math.acos(toy.cosine("contact", "north"))), 2) == 36.87
+    assert round(math.degrees(math.acos(toy.cosine("contact", "clear"))), 2) == 126.87
+    # P4
+    assert [(w, round(c, 4)) for w, c in toy.nearest("south")] == [
+        ("clear", 0.8), ("north", 0.6), ("contact", 0.0), ("<eot>", -0.6), ("armor", -0.8), ("over", -1.0)]
+    # P5
+    assert round(toy.cosine([0, 2], "north"), 4) == 0.8944 and toy.dot([0, 2], "north") / 5 == 0.8
+    # P6
+    assert _close(toy.project("armor", "contact"), [1.2, 0.6])
+    r = [a - b for a, b in zip(toy.vec("armor"), toy.project("armor", "contact"))]
+    assert _close(r, [0.8, -1.6]) and abs(toy.dot(r, "contact")) < 1e-12
+    # P8: head-1 scores for query north over "contact north armor"
+    assert [toy.dot("north", toy.HEAD1["w_q"]) * toy.dot(w, toy.HEAD1["w_k"]) for w in ["contact", "north", "armor"]] == [2.0, 1.0, 2.0]
+    # P9
+    assert 50257 * 768 == 38_597_376 and 1024 * 1024 == 1_048_576
+
+
+def test_l02_worksheet_values():
+    # WS1
+    s = [a + b for a, b in zip(toy.vec("armor"), toy.vec("over"))]
+    assert s == [3, -3] and [x / 2 for x in s] == [1.5, -1.5]
+    # WS2
+    assert [toy.dot("over", w) for w in toy.VOCAB] == [0, -4, -3, -5, 4, 5, 3]
+    # WS3
+    assert [(w, round(c, 4)) for w, c in toy.nearest("over")] == [
+        ("armor", 0.8), ("<eot>", 0.6), ("contact", 0.0), ("north", -0.6), ("clear", -0.8), ("south", -1.0)]
+    # WS4
+    assert _close(toy.project("over", "armor"), [1.6, -0.8])
+    r = [a - b for a, b in zip(toy.vec("over"), toy.project("over", "armor"))]
+    assert _close(r, [-0.6, -1.2]) and abs(toy.dot(r, "armor")) < 1e-12
+    # WS5: head-1 scores for query south over "clear south"
+    q = toy.dot("south", toy.HEAD1["w_q"])
+    assert q == 1.0 and [q * toy.dot(w, toy.HEAD1["w_k"]) for w in ["clear", "south"]] == [-2.0, -1.0]
+
+
+def test_l02_quiz_values():
+    assert round(toy.cosine("north", "south"), 4) == 0.6
+    assert _close(toy.project("south", "north"), [0.6, 1.2])
+    r = [a - b for a, b in zip(toy.vec("south"), toy.project("south", "north"))]
+    assert _close(r, [-1.6, 0.8]) and abs(toy.dot(r, "north")) < 1e-12
+    assert toy.dot("clear", "armor") == -5
+
+
+def test_l02_worksheet_shortcut_trap():
+    # WS3(c): cosine of over with the sum [3, -3] is 9 / (sqrt5 * 3 sqrt2), not 9 / 5
+    assert toy.dot("over", [3, -3]) == 9
+    assert abs(toy.cosine("over", [3, -3]) - 9 / (5 ** 0.5 * 18 ** 0.5)) < 1e-12 and round(toy.cosine("over", [3, -3]), 3) == 0.949
+
+
+def test_l02_worksheet_norms_and_quiz_sa2():
+    # WS1 solution lengths; quiz SA2 (clear + south against contact)
+    assert round(toy.norm([3, -3]), 3) == 4.243 and round(toy.norm([1.5, -1.5]), 3) == 2.121
+    s = [a + b for a, b in zip(toy.vec("clear"), toy.vec("south"))]
+    assert s == [-3, 3] and toy.dot(s, "contact") == -3
+    assert round(toy.cosine(s, "contact"), 3) == -0.316 and toy.dot(s, "contact") / 5 == -0.6
+
+
+def test_l02_quiz_mc1_and_mask_count():
+    # Quiz MC1: |clear + north| = |[-1, 3]| = sqrt(10); P9(c): masked future scores for T = 1024
+    s = [a + b for a, b in zip(toy.vec("clear"), toy.vec("north"))]
+    assert s == [-1, 3] and abs(toy.norm(s) - 10 ** 0.5) < 1e-12
+    assert 1024 * 1023 // 2 == 523_776 and 1024 ** 2 == 1_048_576
