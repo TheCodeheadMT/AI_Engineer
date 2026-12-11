@@ -222,7 +222,7 @@ class Map:
                 parts.append(f'<g opacity="0.22">{svg}</g>')
             else:
                 parts.append(svg)
-        for key in focus:
+        for key in sorted(focus):
             for d in self.paths.get(key, []):
                 parts.append(f'<path d="{d}" fill="none" stroke="{HILITE}" stroke-width="12" '
                              f'stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"/>')

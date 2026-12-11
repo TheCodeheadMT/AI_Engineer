@@ -1,3 +1,4 @@
+(lesson-03)=
 # L03: Linear Algebra II: Matrices, Tensors, and Shapes
 
 :::{admonition} Chapter under development

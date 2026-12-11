@@ -1,3 +1,4 @@
+(lesson-33)=
 # L33: Efficient Training I: GPUs, FLOPs, and Precision
 
 :::{admonition} Chapter under development

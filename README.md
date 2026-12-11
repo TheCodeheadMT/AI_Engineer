@@ -3,9 +3,11 @@
 An undergraduate course for computer science and data science students. Students learn (or review) the math, algorithms, and engineering behind large language models, and use them to build **GPT-2** by hand. The course materials are published as a [TeachBook](https://teachbooks.io).
 
 * **Course plan:** [`COURSE_PLAN.md`](COURSE_PLAN.md) — 41 lessons in four modules, the assessment schedule, and design decisions.
+* **Decisions and workflow:** [`DECISIONS.md`](DECISIONS.md) — every course-wide decision and where it is enforced; [`WORKFLOW.md`](WORKFLOW.md) — how a lesson is built and when it is done; [`ALIGNMENT.md`](ALIGNMENT.md) — what each lesson teaches and tests.
 * **Book source:** [`book/`](book/) — chapters (MyST Markdown), companion notebooks, Examples pages, glossary, notation, and `references.bib`.
 * **Course codebase:** [`gpt2_from_scratch/`](gpt2_from_scratch/) — grows one lesson at a time; tests are in [`tests/`](tests/).
 * **Slides:** [`slides/`](slides/) — PowerPoint lecture decks, generated from [`tools/slides/`](tools/slides/).
+* **Interactive explorer:** `../gpt2-explorer` (its own repo) — GPT-2 Explorer, a fork of [Transformer Explainer](https://github.com/poloclub/transformer-explainer) with course-map numbers and a WT-GPT page. Data and chapter links come from [`tools/export_explorer.py`](tools/export_explorer.py).
 * **Toy problem:** [`gpt2_from_scratch/toy.py`](gpt2_from_scratch/toy.py) — the Watchtower Net, used in every hand calculation.
 * **LaTeX:** [`latex/`](latex/) — shared `course.sty` and in-class worksheets. One source builds both the student and solutions versions.
 

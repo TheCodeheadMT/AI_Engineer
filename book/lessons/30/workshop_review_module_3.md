@@ -1,3 +1,4 @@
+(lesson-30)=
 # L30: Workshop & Review: Module 3
 
 :::{admonition} Chapter under development

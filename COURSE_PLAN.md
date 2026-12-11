@@ -335,6 +335,8 @@ AI_Engineer/
 
 ## 5. Open Decisions [DECIDE]
 
+> The full, current decision log is [`DECISIONS.md`](DECISIONS.md): every decision, its scope, where it is enforced, and which lessons it has been applied to. New decisions go there; the entries below are the original planning record. Lessons are built by the steps in [`WORKFLOW.md`](WORKFLOW.md).
+
 1. ~~**Compute for the capstone.**~~ **DECIDED (2026-11-20):** Students load OpenAI's GPT-2 124M weights into their own implementation to prove it is correct, then pretrain a **scaled-down configuration** of the same architecture (e.g., 6 layers × 6 heads × 384 dims on a TinyStories or FineWeb-Edu subset) on a single GPU or Colab. The full 124M/10B-token run is presented in lecture as a worked compute budget (L33/L35), not run by students.
 2. ~~**Lesson length.**~~ **DECIDED (revised 2026-12-04):** 53-minute lessons. A typical lesson is ~30 min of lecture, ~20 min in-class worksheet, ~3 min close (see the slide tempo in decision 5). Build sessions (L27, L36) begin in class and finish in the associated HW; chapter text can go deeper than lecture time allows, with the lecture covering the core.
 3. ~~**Lesson 41.**~~ **DECIDED:** Capstone presentations. A cumulative final exam (TEE) is held outside the 41 lessons.
@@ -356,7 +358,8 @@ AI_Engineer/
 1. ✅ Scaffold repo (TeachBooks config, TOC with 41 chapters, `course.sty`, `references.bib` seeded with all citations above, chapter template). *(2026-11-23)*
 2. ✅ Write **one exemplar chapter end-to-end**: L22 Self-Attention and Causal Masking, with notebook, Examples page, worksheet, quiz items, and `gpt2_from_scratch/attention.py` + tests. *(2026-11-23; awaiting style review)*
 3. ✅ L22 exemplar approved; course map figure (2026-11-24); Watchtower Net toy environment, PowerPoint slide system, and L22 deck; worksheet PDFs built with Tectonic (`tools/build_worksheets.sh`). *(2026-12-04)*
-4. Produce Module 1 → 4 in order, with each module's HW, quizzes, worksheets, and GR built alongside its chapters.
+4. ✅ Decision log (`DECISIONS.md`), lesson workflow and Definition of Done (`WORKFLOW.md`), and `tests/test_course_conventions.py`, which checks every lesson against the decisions. *(2026-12-11)*
+5. Produce Module 1 → 4 in order, with each module's HW, quizzes, worksheets, and GR built alongside its chapters.
 
 ## Key References (seed for `references.bib`)
 Textbooks: Goodfellow, Bengio & Courville (2016) *Deep Learning*; Bishop (2006); Jurafsky & Martin (3rd ed. draft); Strang (2023) *Introduction to Linear Algebra* 6e; Deisenroth, Faisal & Ong (2020) *Mathematics for Machine Learning*; Cover & Thomas (2006); Prince (2023) *Understanding Deep Learning*.

@@ -1,3 +1,4 @@
+(lesson-08)=
 # L08: Automatic Differentiation II: Tensors, Neural Networks, and PyTorch
 
 :::{admonition} Chapter under development

@@ -1,3 +1,4 @@
+(lesson-07)=
 # L07: Automatic Differentiation I: Computational Graphs and Backpropagation
 
 :::{admonition} Chapter under development

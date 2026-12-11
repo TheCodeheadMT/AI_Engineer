@@ -1,3 +1,4 @@
+(lesson-09)=
 # L09: Workshop & Review: Module 1
 
 :::{admonition} Chapter under development

@@ -1,3 +1,4 @@
+(lesson-29)=
 # L29: Optimizers and Schedules for Transformers
 
 :::{admonition} Chapter under development

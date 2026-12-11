@@ -1,3 +1,4 @@
+(lesson-40)=
 # L40: Capstone Workshop
 
 :::{admonition} Chapter under development
