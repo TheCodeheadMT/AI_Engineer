@@ -12,7 +12,8 @@ Every course-wide decision, what it covers, and where it is enforced. A decision
    | Chapter structure, labels, citations, figures | `tests/test_course_conventions.py` (fails the build on any lesson that breaks it) |
    | Toy-problem numbers | `gpt2_from_scratch/toy.py` + `tests/test_toy.py` |
    | Course map views and numbering | `tools/gpt2_map.py` (`LESSONS` table) |
-| Interactive explorer data and chapter links | `tools/export_explorer.py` (writes the explorer's data and every chapter's Explore It box) |
+   | Interactive explorer data and chapter links | `tools/export_explorer.py` (writes the explorer's data and every chapter's Explore It box) |
+   | Voice, readability, history and current events | `STYLE.md`; `tools/voice_check.py` (run by the conventions test) |
    | Slide look, beats, timing | `tools/slides/lib/course_deck.js` |
    | Worksheet and exam look, macros, notation | `latex/course.sty` |
    | Notation and terms | `book/notation.md`, `book/terms.md` |
@@ -44,3 +45,4 @@ A decision that turns out to be wrong is **superseded**, not edited: add a new e
 | D14 | 2026-12-11 | Material is reviewed with the `santa-method` skill (two independent reviewers) before it is handed over, after the tests and book build pass. | every lesson | Definition of Done | L22 not yet reviewed this way |
 | D15 | 2026-12-11 | Decisions apply forward and backward, through this log and the procedure above. | everything | this file | n/a |
 | D16 | 2026-12-11 | Interactive widget: the GPT-2 Explorer, a fork of Transformer Explainer (MIT, credited and cited) in its own repo `gpt2-explorer`. Its tour steps carry course-map numbers and lesson links; a WT-GPT page shows the Watchtower Net model with the chapter's numbers. Every chapter whose parts the explorer shows has a generated Explore It box after its course-map figure. Analytics are removed. | every chapter; the explorer | `tools/export_explorer.py`; conventions test (boxes current, Example 22.2 numbers, explorer data current) | 27 chapters (L02–L39) |
+| D17 | 2026-12-11 | Voice: the book must not read as machine-written. All student-facing prose follows `STYLE.md`: one instructor's plain voice, no listed AI tells, short sentences, history told as a dated story with people and the problem they faced, and an Applications box with at least one cited event from the last three years tied to the lesson's mechanism. Every historical and current claim is checked against its source. | every chapter, examples page, worksheet and deck | `tools/voice_check.py` via conventions test (banned phrases everywhere; watch-word rates, Background story and recent cited Applications event on finished chapters; cutoff `CURRENT_SINCE`); voice pass and santa-method voice question in the Definition of Done | all 41 chapters, examples pages, worksheets and decks checked for banned phrases (L22 had one, fixed); L22 Background rewritten as narrative, Applications given 2024 events (Llama 3, NIPRGPT) |

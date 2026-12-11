@@ -220,3 +220,68 @@ def test_explorer_data_is_current():
     for name, data in [("steps.json", explorer.steps_json()), ("wtgpt.json", explorer.wtgpt_json())]:
         on_disk = json.loads((EXPLORER_DATA / name).read_text())
         assert on_disk == json.loads(json.dumps(data)), f"{name} is stale; re-run tools/export_explorer.py"
+
+
+# --- D17 voice, history and current events --------------------------------------
+
+import voice_check  # noqa: E402
+
+# Applications must cite an event from this year or later. Raise it each course
+# year and replace events that fall out of the window (STYLE.md section 5).
+CURRENT_SINCE = 2023
+
+
+@pytest.mark.parametrize("path", voice_check.student_files(), ids=lambda p: p.relative_to(ROOT).as_posix())
+def test_no_banned_phrases(path):
+    """D17: no student-facing text uses the phrases STYLE.md lists as machine tells."""
+    hits = voice_check.check_file(path).banned
+    assert not hits, "\n".join(f"'{m}' -> {advice}: {line}" for m, advice, line in hits)
+
+
+@pytest.mark.parametrize("n", sorted(FINISHED))
+def test_finished_chapter_watch_words_and_sentences(n):
+    """D17: filler words stay under their rates and sentences stay short on average."""
+    r = voice_check.check_file(FINISHED[n])
+    assert not r.watch_over(), f"L{n:02d} overuses: {r.watch_over()}"
+    assert r.mean_sentence <= voice_check.MAX_MEAN_SENTENCE, f"L{n:02d} mean sentence {r.mean_sentence:.1f} words"
+
+
+def _admonition(text: str, title: str) -> str:
+    m = re.search(r":::\{admonition\} " + re.escape(title) + r".*?\n(.*?)\n:::", text, flags=re.S)
+    return m.group(1) if m else ""
+
+
+def _bib_years() -> dict[str, int]:
+    bib = (ROOT / "book" / "references.bib").read_text()
+    out = {}
+    for key, body in re.findall(r"@\w+\{([^,]+),(.*?)\n\}", bib, flags=re.S):
+        y = re.search(r"\byear\s*=\s*\{?(\d{4})", body)
+        if y:
+            out[key.strip()] = int(y.group(1))
+    return out
+
+
+def _cited(block: str) -> list[str]:
+    return [k.strip() for g in re.findall(r"\{footcite:[pt]\}`([^`]+)`", block) for k in g.split(",")]
+
+
+@pytest.mark.parametrize("n", sorted(FINISHED))
+def test_background_tells_dated_history(n):
+    """D17: Background is history with dates and sources, written as paragraphs, not a list."""
+    bg = _admonition(FINISHED[n].read_text(), "Background")
+    assert bg, f"L{n:02d} has no Background admonition"
+    assert len(set(re.findall(r"\b(1[6-9]\d\d|20\d\d)\b", bg))) >= 3, f"L{n:02d} Background needs dated episodes"
+    assert len(set(_cited(bg))) >= 3, f"L{n:02d} Background needs at least 3 sources"
+    paras = [p for p in bg.split("\n\n") if p.strip()]
+    assert not any(p.lstrip().startswith(("**", "- ", "* ")) for p in paras), \
+        f"L{n:02d} Background should be told as paragraphs, not bold-led entries or bullets"
+
+
+@pytest.mark.parametrize("n", sorted(FINISHED))
+def test_applications_include_a_current_event(n):
+    """D17: Applications cites at least one event from CURRENT_SINCE or later."""
+    apps = _admonition(FINISHED[n].read_text(), "Applications")
+    assert apps, f"L{n:02d} has no Applications admonition"
+    years = _bib_years()
+    recent = [k for k in _cited(apps) if years.get(k, 0) >= CURRENT_SINCE]
+    assert recent, f"L{n:02d} Applications cites nothing from {CURRENT_SINCE} or later"

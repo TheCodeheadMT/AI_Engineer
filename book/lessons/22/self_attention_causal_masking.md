@@ -22,13 +22,13 @@ In Lesson 21 we built attention as a *soft lookup*: a query compares itself agai
 :::{admonition} Background: Where Self-Attention Came From
 :class: seealso
 
-**Attending to yourself (2016–2017).** Once Bahdanau and colleagues showed that a decoder could learn where to look in a source sentence {footcite:p}`bahdanau2015neural`, researchers asked whether a sequence could attend to *itself*. Cheng, Dong, and Lapata added "intra-attention" over a sentence's own earlier tokens inside an LSTM reader {footcite:p}`cheng2016long`. Parikh et al. built a natural-language-inference model that used attention with no recurrence at all {footcite:p}`parikh2016decomposable`, and Lin et al. used a self-attention layer to summarize a sentence into a fixed embedding {footcite:p}`lin2017structured`.
+In 2015, attention was something a translation model did to a *different* sentence. The decoder of Bahdanau, Cho, and Bengio learned which words of the English source to look at while it wrote each word of the French translation {footcite:p}`bahdanau2015neural`. Within a year several groups had turned attention back on the sentence being read. Cheng, Dong, and Lapata at Edinburgh gave an LSTM reader "intra-attention" over its own earlier words {footcite:p}`cheng2016long`. Parikh and colleagues at Google built a model for natural-language inference with no recurrence at all {footcite:p}`parikh2016decomposable`, and Lin and colleagues at IBM and Montréal used self-attention to compress a sentence into one embedding {footcite:p}`lin2017structured`.
 
-**Attention is all you need (2017).** Vaswani et al. removed recurrence entirely and built the Transformer from self-attention layers alone {footcite:p}`vaswani2017attention`. Their decoder already "masked out" future positions so that predictions for position $t$ could depend only on outputs at positions less than $t$.
+In June 2017 Ashish Vaswani and seven co-authors, most of them at Google, went the rest of the way. Their Transformer translated with no recurrence, using only attention layers. Its decoder already masked future positions, so the prediction at position $t$ could use only positions before $t$ {footcite:p}`vaswani2017attention`.
 
-**Masks that enforce order.** The idea of enforcing a left-to-right ordering with a mask did not start with Transformers. MADE masked the connections of an autoencoder so that its outputs formed a valid autoregressive distribution {footcite:p}`germain2015made`, and PixelCNN masked convolutions so that each pixel depended only on pixels above and to its left {footcite:p}`vandenoord2016pixel`.
+The mask was older than the Transformer. In 2015 MADE cut connections inside an autoencoder so that each output saw only earlier inputs, which made its outputs a valid left-to-right probability distribution {footcite:p}`germain2015made`. A year later PixelCNN masked its convolutions so that each pixel of an image was predicted only from the pixels above it and to its left {footcite:p}`vandenoord2016pixel`.
 
-**Decoder-only models (2018–2019).** Liu et al. dropped the Transformer's encoder and trained a stack of masked self-attention layers as a pure language model {footcite:p}`liu2018generating`. GPT-1 {footcite:p}`radford2018improving` and GPT-2 {footcite:p}`radford2019language` adopted this decoder-only design. Every attention layer in GPT-2 is the causal self-attention you will build in this lesson.
+The last step came in 2018. Liu and colleagues at Google Brain, trying to generate Wikipedia articles, dropped the Transformer's encoder and kept only a stack of masked self-attention layers {footcite:p}`liu2018generating`. OpenAI's GPT-1 used the same decoder-only design that June {footcite:p}`radford2018improving`, and GPT-2 followed in February 2019 {footcite:p}`radford2019language`. Every attention layer in GPT-2 is the causal self-attention you build in this lesson.
 :::
 
 :::{admonition} Applications
@@ -37,7 +37,9 @@ In Lesson 21 we built attention as a *soft lookup*: a query compares itself agai
 - **Large language models.** GPT-2 and nearly every modern generative chat model are decoder-only Transformers built from causal self-attention.
 - **Protein design.** ProtGPT2 treats amino-acid sequences as text and generates novel protein sequences with a GPT-2-style causal model {footcite:p}`ferruz2022protgpt2`.
 - **Music generation.** The Music Transformer generates long musical performances with masked self-attention {footcite:p}`huang2019music`.
-- **Operational logs.** A watch officer reviewing a stream of time-stamped reports can use only the reports received *so far*. Causal attention builds exactly this rule into a model, so a model trained on historical logs cannot quietly learn from reports that would not yet exist at decision time.
+- **Open-weight models at scale.** Meta's Llama 3 models, released in 2024, keep GPT-2's decoder-only design. The largest has 126 layers of causal self-attention with 128 heads each, and was trained with a context of up to 128K tokens {footcite:p}`llama2024herd`.
+- **Chat assistants on a military network.** In June 2024 the Department of the Air Force opened NIPRGPT, an experimental generative-AI chatbot on its unclassified network, to Airmen, Guardians, and civilian staff {footcite:p}`daf2024niprgpt`. A chatbot of this kind writes its reply the way GPT-2 does: one token at a time, with each new token attending only to the tokens before it.
+- **Operational logs.** A watch officer reviewing a stream of time-stamped reports can use only the reports received *so far*. Causal attention builds that rule into a model, so a model trained on historical logs cannot quietly learn from reports that would not yet exist at decision time.
 :::
 
 <br>
@@ -83,7 +85,7 @@ The $T \times T$ matrix $A = [\alpha_{ts}]$ is the {term}`Attention Matrix`. Eac
 :::{admonition} A Property to Remember: Self-Attention Ignores Order
 :class: important
 
-If you shuffle the rows of $X$, self-attention shuffles the rows of $Y$ in exactly the same way and changes nothing else. In other words, it is *permutation equivariant* {footcite:p}`lee2019set`. On its own, self-attention treats a sentence as a bag of tokens. Two things put order back in. The causal mask in this lesson fixes *who may look at whom*, and positional embeddings (Lesson 24) tell the model *where* each token sits.
+If you shuffle the rows of $X$, self-attention shuffles the rows of $Y$ the same way and changes nothing else. In other words, it is *permutation equivariant* {footcite:p}`lee2019set`. On its own, self-attention treats a sentence as a bag of tokens. Two things put order back in. The causal mask in this lesson fixes *who may look at whom*, and positional embeddings (Lesson 24) tell the model *where* each token sits.
 :::
 
 <br>
@@ -126,7 +128,7 @@ $$
 
 ### From Fixed Weights to Learned Weights
 
-Uniform averaging treats every past token as equally important, which is rarely true. The key insight is that we can produce exactly the same matrix $A$ with a softmax:
+Uniform averaging treats every past token as equally important, which is rarely true. The same matrix $A$ also comes out of a softmax:
 
 1. Start with a score matrix $S$ of all zeros.
 2. Set every *future* entry ($s > t$) to $-\infty$.
@@ -231,7 +233,7 @@ GPT-2 stacks 12 such layers. Every other operation in a block (LayerNorm, the ML
 > **Now change the first word.** Run the same head on "clear north over". `clear` $= [-2, 1]$ has key $-2$, so row 2 of the scores is $[-2, 1]$. The softmax gives $[0.047, 0.953]$, and
 > $y_2 = 0.047 \cdot (-2) + 0.953 \cdot 1 = 0.858$.
 >
-> The same word, `north`, now has two different outputs, 1.731 after `contact` and 0.858 after `clear`. The bigram model of Lesson 11 gave $P(\texttt{armor} \mid \texttt{north}) = \tfrac34$ both times. Attention has looked back at how the report began, which is exactly the information the Watchtower log says decides the next word.
+> The same word, `north`, now has two different outputs, 1.731 after `contact` and 0.858 after `clear`. The bigram model of Lesson 11 gave $P(\texttt{armor} \mid \texttt{north}) = \tfrac34$ both times. Attention has looked back at how the report began, and the Watchtower log says that is what decides the next word.
 
 > **Example 22.3 - What Leakage Looks Like**
 >
@@ -305,7 +307,7 @@ Open this lesson's parts in the interactive GPT-2 Explorer (a fork of Transforme
 :::{admonition} GPT-2 Connection
 :class: hint
 
-**Where it lives.** Every one of GPT-2's 12 Transformer blocks ④ contains causal self-attention ⑥, right after its first LayerNorm ⑤. In GPT-2 (124M), $C = 768$, and attention is split into 12 heads of size $64$ (Lesson 23). The head you build today is exactly one of those 144 heads.
+**Where it lives.** Every one of GPT-2's 12 Transformer blocks ④ contains causal self-attention ⑥, right after its first LayerNorm ⑤. In GPT-2 (124M), $C = 768$, and attention is split into 12 heads of size $64$ (Lesson 23). The head you build today is one of those 144 heads.
 
 **How OpenAI wrote the mask.** The original GPT-2 TensorFlow code builds a lower-triangular matrix `b` and applies it with `w = w*b - 1e10*(1-b)` before the softmax {footcite:p}`openai2019gpt2code`. This replaces future scores with $-10^{10}$, a large finite stand-in for $-\infty$ that has the same effect after exponentiation.
 
