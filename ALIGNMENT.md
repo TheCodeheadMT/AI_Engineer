@@ -15,6 +15,22 @@ Every lesson's materials must teach and test the same thing with the same number
 
 Key: ✅ aligned · ⚠️ exists but not aligned · — not built yet.
 
+### L01: From Shannon to GPT-2: What Is a Language Model?
+
+Built 2026-12-11. All hand calculations count the Watchtower log (`toy.next_word_dist`, `sequence_prob`, `sample`), and every quoted value is pinned in `tests/test_toy.py`. The GPT-2 numbers (" police" 0.068) come from the run notebook.
+
+| Objective | Chapter | Slides | Examples page | Worksheet | HW | Quiz 1 | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| O1 Language model as a distribution; next-token prediction | §What Is a Language Model? | "A language model predicts the next token" | P1 | — (definition-level; P1 and quiz) | n/a (HW1 starts at L02) | MC1, MC2, Matching, SA4 | ✅ |
+| O2 Next-token distribution by counting, with more or less context | Ex 1.1, Ex 1.5 | "Count the log: what comes next?" | P2, P9 | WS1 | n/a | MC3, SA1, SA3 | ✅ |
+| O3 Chain rule; what one token of context costs | Ex 1.2, Ex 1.3 | "The chain rule…", "P = ½", "One word back writes false reports" | P3, P4, P5 | WS2 | n/a | MC4, MC5, Matching, SA1, SA4 | ✅ |
+| O4 Generate by sampling; greedy vs. sampling | Ex 1.4 | "Same random numbers, two different reports" | P6, P7 | WS3, WS4 | n/a | MC6, Matching, SA2, SA4 | ✅ |
+| O5 Output distribution and objective on the map; run GPT-2 | §GPT-2 Connection, Code, notebook | "One machine, one job", "GPT-2 does the same thing" | P8 | WS5 | n/a | MC7 | ✅ |
+
+Remaining for L01:
+
+- No homework covers L01; HW1 starts at L02. GR1 items for L01 are written when GR1 is built.
+
 ### L22: Self-Attention and Causal Masking
 
 Realigned 2026-12-10. All hand calculations use "contact north armor" and other Watchtower transmissions with WT-GPT head 1, and every quoted value is pinned in `tests/test_toy.py`.

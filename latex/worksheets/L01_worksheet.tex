@@ -1,0 +1,123 @@
+% L01 In-class worksheet: From Shannon to GPT-2: What Is a Language Model?
+% Build both PDFs:   tools/build_worksheets.sh L01   (Tectonic; writes to book/worksheets/)
+% Student version:   L01_worksheet.tex
+% Solutions version: L01_worksheet_solutions.tex  (same source, \solutionstrue)
+% course.sty lives in latex/; the build script puts it on the search path.
+\documentclass[11pt,letterpaper]{article}
+\usepackage{course}
+\renewcommand{\headtitle}{L01 Worksheet\ifsolutions\ -- Solutions\fi}
+
+\title{\textbf{\coursecode\ -- L01 Worksheet\ifsolutions\ Solutions\fi}\\[2pt]
+       \large From Shannon to GPT-2: What Is a Language Model?}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5cm}
+\noindent\textbf{Name: \underline{\hspace{7cm}} \hfill Section: \underline{\hspace{3cm}}}
+
+\medskip
+\noindent\textbf{Operation First Light.} The TOC wants a model of WATCHTOWER's radio traffic before the
+watch changes. Your only data is the Watchtower log below. Treat the start of a transmission as the
+context \code{<eot>}, and end every transmission with \code{<eot>}. Give exact fractions, then decimals
+to three places.
+
+\begin{center}
+\begin{tabular}{rl@{\qquad}rl}
+1 & \code{contact north armor over} & 4 & \code{clear north over}\\
+2 & \code{contact south armor over} & 5 & \code{clear south over}\\
+3 & \code{contact north armor over} & 6 & \code{contact north armor over}\\
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[leftmargin=*, itemsep=1.2em]
+
+% ---------------------------------------------------------------------
+\item \textbf{Count the traffic (3 min).} \emph{Mirrors Example 1.1.} Find each next-word distribution.
+\begin{enumerate}[label=(\alph*)]
+  \item $P(\cdot \mid \text{start})$
+  \item $P(\cdot \mid \code{clear})$
+  \item $P(\cdot \mid \code{contact south})$, using the full context
+  \item $P(\cdot \mid \code{south})$, looking one word back
+\end{enumerate}
+\answerspace{3cm}
+\begin{solution}
+(a) $\code{contact}~\tfrac46 = 0.667$, $\code{clear}~\tfrac26 = 0.333$.
+(b) $\code{north}~\tfrac12$, $\code{south}~\tfrac12$.
+(c) $\code{armor}~1$ (transmission 2 only).
+(d) $\code{armor}~\tfrac12$, $\code{over}~\tfrac12$: \code{south} follows both \code{contact} and \code{clear}.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{Score the reports (5 min).} \emph{Mirrors Examples 1.2 and 1.3.}
+\begin{enumerate}[label=(\alph*)]
+  \item Use the chain rule with the full context to compute $P(\code{clear south over <eot>})$. Show every factor.
+  \item Compute the same probability with the bigram model (one word back).
+  \item Compute $P(\code{clear south armor over <eot>})$ with both models.
+  \item A watch officer says: ``The bigram model scores a real report lower and a false report higher.'' Is the officer right? Use your numbers.
+\end{enumerate}
+\answerspace{5cm}
+\begin{solution}
+(a) $\tfrac13 \cdot \tfrac12 \cdot 1 \cdot 1 = \tfrac16 = 0.167$, the frequency of this report in the log.\\
+(b) $\tfrac13 \cdot \tfrac12 \cdot P(\code{over} \mid \code{south}) \cdot 1 = \tfrac13 \cdot \tfrac12 \cdot \tfrac12 = \tfrac1{12} = 0.083$.\\
+(c) Full context: $P(\code{armor} \mid \code{clear south}) = 0$, so $0$.
+Bigram: $\tfrac13 \cdot \tfrac12 \cdot \tfrac12 \cdot 1 \cdot 1 = \tfrac1{12} = 0.083$.\\
+(d) Yes. The real report drops from $0.167$ to $0.083$, and a report of armor after an all-clear rises from 0 to $0.083$,
+the same score as the real one. The bigram model cannot see \code{clear} when it predicts the word after \code{south}.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{Generate a report (5 min).} \emph{Mirrors Example 1.4.} Generate one transmission from each model
+with the uniform draws $u = 0.70,\ 0.60,\ 0.40,\ 0.90,\ 0.90$, one per word. Walk the vocabulary in id order
+(\code{contact}, \code{clear}, \code{north}, \code{south}, \code{armor}, \code{over}, \code{<eot>}) and take the first
+word whose running total exceeds $u$.
+\begin{enumerate}[label=(\alph*)]
+  \item Full-context model.
+  \item Bigram model.
+  \item Which report would you forward to the TOC, and why?
+\end{enumerate}
+\answerspace{5cm}
+\begin{solution}
+(a) Start: \code{contact} 0.667, \code{clear} 1.000, so $0.70$ gives \code{clear}. After \code{clear}: \code{north} 0.5,
+\code{south} 1.0, so $0.60$ gives \code{south}. After \code{clear south}: \code{over} (probability 1), then \code{<eot>}.
+Result: ``clear south over''.\\
+(b) The first two words are the same. After \code{south} alone: \code{armor} 0.5, \code{over} 1.0, so $0.40$ gives
+\code{armor}, then \code{over}, then \code{<eot>}. Result: ``clear south armor over''.\\
+(c) The full-context report. The bigram report contradicts itself: the sector is reported clear, then armor is reported in it.
+Both models used the same random numbers; only the context they could see was different.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{Greedy or sampled? (3 min).}
+\begin{enumerate}[label=(\alph*)]
+  \item What does greedy decoding produce from the full-context model?
+  \item Out of 600 transmissions sampled from the full-context model, about how many are ``contact north armor over''?
+  \item Give one reason a TOC might want sampling instead of greedy decoding, and one reason it might not.
+\end{enumerate}
+\answerspace{3cm}
+\begin{solution}
+(a) ``contact north armor over'': $\tfrac23$, then $\tfrac34$, then 1, 1, 1 are the largest probabilities at each step.\\
+(b) $P = \tfrac12$ (Example 1.2), so about 300.\\
+(c) Sampling produces every kind of report the log contains, for example to build training or exercise traffic; greedy
+decoding only ever produces the most common one. Against: sampling can produce an unlikely report, and with a weak model
+(the bigram) a false one, so for a single best guess greedy decoding is safer.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{From WT-GPT to GPT-2 (3 min).} GPT-2 (124M) reads a batch of $B = 2$ prompts of $T = 10$ tokens.
+\begin{enumerate}[label=(\alph*)]
+  \item What is the shape of the \code{logits} it returns?
+  \item Write the slice that holds the next-token scores for prompt 2.
+  \item Name the course-map components that turn those scores into a distribution and then into a chosen token. Give each component's number.
+\end{enumerate}
+\answerspace{3cm}
+\begin{solution}
+(a) \shape{2, 10, 50257}: one score per vocabulary token, at every position of every prompt.\\
+(b) \code{logits[1, -1]}: prompt index 1, last position.\\
+(c) The softmax (component 10) turns the scores into a probability distribution over the 50,257 tokens; the next-token
+objective (component 11) samples from it during generation (and scores the real next token during training).
+\end{solution}
+
+\end{enumerate}
+\end{document}

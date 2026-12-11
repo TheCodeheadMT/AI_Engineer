@@ -75,6 +75,66 @@ def bigram_prob(prev: str, nxt: str) -> float:
 
 
 # ---------------------------------------------------------------------------
+# L01: next-word distributions, the chain rule, and sampling, all by counting
+# the log. `order=None` conditions on the whole transmission so far; `order=k`
+# looks only k words back (order=1 is the bigram model of L11). The start of a
+# transmission counts as the word <eot>, as in the token stream.
+# ---------------------------------------------------------------------------
+def next_word_dist(context: str = "", order: int | None = None) -> dict[str, float]:
+    """P(next word | context) estimated by counting the log (L01, Example 1.1)."""
+    ctx = ["<eot>"] + context.split()
+    counts: Counter = Counter()
+    for line in LOG:
+        words = line.split() + ["<eot>"]
+        for i, w in enumerate(words):
+            hist = ["<eot>"] + words[:i]
+            if (hist == ctx) if order is None else (hist[-order:] == ctx[-order:]):
+                counts[w] += 1
+    total = sum(counts.values())
+    return {w: counts[w] / total for w in VOCAB if counts[w]} if total else {}
+
+
+def sequence_prob(text: str, order: int | None = None) -> float:
+    """Chain rule: P(w_1..w_n <eot>) = prod_t P(w_t | w_<t) (L01, Examples 1.2 and 1.3)."""
+    words = text.split() + ["<eot>"]
+    p = 1.0
+    for i, w in enumerate(words):
+        p *= next_word_dist(" ".join(words[:i]), order).get(w, 0.0)
+    return p
+
+
+def sample(draws: list[float], order: int | None = None) -> str:
+    """Generate one transmission from given uniform draws u in [0, 1) (L01, Example 1.4).
+
+    Each word is chosen by the inverse CDF: walk the vocabulary in id order and
+    stop at the first word whose cumulative probability exceeds u.
+    """
+    words: list[str] = []
+    for u in draws:
+        dist = next_word_dist(" ".join(words), order)
+        cum = 0.0
+        for w in VOCAB:
+            cum += dist.get(w, 0.0)
+            if u < cum:
+                break
+        if w == "<eot>":
+            break
+        words.append(w)
+    return " ".join(words)
+
+
+def greedy(order: int | None = None) -> str:
+    """Always take the most likely next word (ties go to the lower id)."""
+    words: list[str] = []
+    while True:
+        dist = next_word_dist(" ".join(words), order)
+        w = max(VOCAB, key=lambda v: (dist.get(v, 0.0), -STOI[v]))
+        if w == "<eot>":
+            return " ".join(words)
+        words.append(w)
+
+
+# ---------------------------------------------------------------------------
 # WT-GPT configuration, side by side with GPT-2 (124M)
 # ---------------------------------------------------------------------------
 CONFIG = {
@@ -115,7 +175,7 @@ HEAD1 = {
 }
 
 TOY_LESSONS = {
-    "L01": "Vocabulary, the log, next-token prediction on radio traffic",
+    "L01": "Vocabulary, the log; next-word distributions, the chain rule, and sampling by counting",
     "L02": "Embedding table: dot products, cosine similarity (= dot / 5)",
     "L03": "Shapes: a batch of transmissions as a (B, T, C) tensor",
     "L05": "Entropy and cross-entropy of the next-word distribution",

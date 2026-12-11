@@ -23,6 +23,21 @@ Every chapter refers to the course map introduced in {ref}`course-map`. Componen
 The GPT-2 course map.
 :::
 
+(notation-l01)=
+## L01: From Shannon to GPT-2: What Is a Language Model?
+
+| Notation | Definition |
+| --- | --- |
+| $x_1, \dots, x_T$ | A sequence of $T$ tokens; $x_t$ is the token at position $t$ |
+| $x_{<t}$ | The context before position $t$: $x_1, \dots, x_{t-1}$ |
+| $V$ | Vocabulary size: 7 in the Watchtower Net, 50,257 in GPT-2 |
+| $P(x_1, \dots, x_T)$ | Probability the language model gives the whole sequence |
+| $P(x_t \mid x_{<t})$ | Next-token distribution: one probability per vocabulary token, summing to 1 |
+| $\prod_{t=1}^{T} P(x_t \mid x_{<t})$ | Chain rule: the sequence probability as a product of next-token probabilities |
+| $P(x_t \mid x_{t-k}, \dots, x_{t-1})$ | Markov ($k$-token) approximation; $k = 1$ is a bigram model |
+| $u \sim \mathcal{U}(0, 1)$ | Uniform random draw used to sample a token by the inverse CDF |
+| `<eot>` | End-of-transmission token, the Watchtower Net's `<|endoftext|>` |
+
 (notation-l22)=
 ## L22: Self-Attention and Causal Masking
 

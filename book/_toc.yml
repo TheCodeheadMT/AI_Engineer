@@ -9,6 +9,8 @@ parts:
     numbered: false
     chapters:
     - file: lessons/01/shannon_gpt_2_language_model.md
+      sections:
+      - file: lessons/01/shannon_gpt_2_language_model_nb.ipynb
     - file: lessons/02/linear_algebra_i_vectors_dot.md
     - file: lessons/03/linear_algebra_ii_matrices_tensors.md
     - file: lessons/04/calculus_learning_derivatives_gradients_chain.md
@@ -65,6 +67,7 @@ parts:
     - file: worksheets/worksheets.md
   - caption: Examples
     chapters:
+    - file: exercises/L01.md
     - file: exercises/L22.md
   - caption: Reference
     chapters:

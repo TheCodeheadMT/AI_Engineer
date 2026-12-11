@@ -126,3 +126,93 @@ def test_quiz5_items_l22():
     # causality: y2 is the same whatever the third word is
     assert round(toy.head1("clear north armor")[-1][1], 3) == 0.858
 
+
+
+# --- L01: next-word distributions, chain rule, sampling ------------------------
+
+def _r(d):
+    return {k: round(v, 3) for k, v in d.items()}
+
+
+def test_next_word_dist_l01_example_1_1():
+    assert _r(toy.next_word_dist("")) == {"contact": 0.667, "clear": 0.333}
+    assert _r(toy.next_word_dist("contact")) == {"north": 0.75, "south": 0.25}
+    assert toy.next_word_dist("contact north") == {"armor": 1.0}
+    assert toy.next_word_dist("clear north") == {"over": 1.0}
+    assert toy.next_word_dist("north", order=1) == {"armor": 0.75, "over": 0.25}
+    assert toy.next_word_dist("contact north", order=1) == {"armor": 0.75, "over": 0.25}
+    assert toy.next_word_dist("clear", order=1) == {"north": 0.5, "south": 0.5}
+    assert toy.next_word_dist("contact north armor over") == {"<eot>": 1.0}
+
+
+def test_order1_matches_bigram_counts():
+    for prev in ("contact", "clear", "north", "south", "armor"):
+        for nxt, p in toy.next_word_dist(prev, order=1).items():
+            assert math.isclose(p, toy.bigram_prob(prev, nxt))
+
+
+def test_chain_rule_l01_examples_1_2_1_3():
+    F = __import__("fractions").Fraction
+    full = lambda s: F(toy.sequence_prob(s)).limit_denominator(100)
+    big = lambda s: F(toy.sequence_prob(s, order=1)).limit_denominator(100)
+    # Full history reproduces the log's frequencies.
+    assert full("contact north armor over") == F(1, 2)
+    assert full("contact south armor over") == F(1, 6)
+    assert full("clear north over") == F(1, 6)
+    assert full("clear south over") == F(1, 6)
+    assert full("clear north armor over") == 0
+    # One word back (bigram).
+    assert big("contact north armor over") == F(3, 8)
+    assert big("clear north over") == F(1, 24)
+    assert big("clear north armor over") == F(1, 8)
+    assert big("contact north over") == F(1, 8)
+    real = ["contact north armor over", "contact south armor over", "clear north over", "clear south over"]
+    fake = ["clear north armor over", "clear south armor over", "contact north over", "contact south over"]
+    assert sum(F(toy.sequence_prob(s, 1)).limit_denominator(100) for s in real) == F(7, 12)
+    assert sum(F(toy.sequence_prob(s, 1)).limit_denominator(100) for s in fake) == F(5, 12)
+
+
+def test_sampling_l01_example_1_4():
+    draws = [0.80, 0.30, 0.50, 0.50, 0.50]
+    assert toy.sample(draws) == "clear north over"
+    assert toy.sample(draws, order=1) == "clear north armor over"  # a false report
+    assert toy.greedy() == "contact north armor over"
+    assert toy.greedy(order=1) == "contact north armor over"
+
+
+def test_gpt2_sequence_count_l01_example_1_5():
+    assert round(1024 * math.log10(50257)) == 4814
+    assert 7 ** 4 == 2401
+
+
+def test_l01_practice_and_worksheet_values():
+    F = __import__("fractions").Fraction
+    fr = lambda x: F(x).limit_denominator(100)
+    # Examples page P2 / worksheet 1
+    assert toy.next_word_dist("clear") == {"north": 0.5, "south": 0.5}
+    assert toy.next_word_dist("south", order=1) == {"armor": 0.5, "over": 0.5}
+    assert toy.next_word_dist("contact south") == {"armor": 1.0}
+    assert toy.next_word_dist("clear south") == {"over": 1.0}
+    # P3, P4 / worksheet 2
+    assert fr(toy.sequence_prob("clear south over")) == F(1, 6)
+    assert fr(toy.sequence_prob("clear south over", order=1)) == F(1, 12)
+    assert fr(toy.sequence_prob("clear south armor over", order=1)) == F(1, 12)
+    assert fr(toy.sequence_prob("contact south armor over", order=1)) == F(1, 12)
+    assert fr(toy.sequence_prob("contact south over", order=1)) == F(1, 12)
+    assert toy.sequence_prob("contact south over") == 0
+    # P6 (examples page) and worksheet 3 sampling
+    assert toy.sample([0.20, 0.90, 0.60, 0.10, 0.10]) == "contact south armor over"
+    assert toy.sample([0.20, 0.90, 0.60, 0.10, 0.10], order=1) == "contact south over"
+    assert toy.sample([0.70, 0.60, 0.40, 0.90, 0.90]) == "clear south over"
+    assert toy.sample([0.70, 0.60, 0.40, 0.90, 0.90], order=1) == "clear south armor over"
+    # P9: table sizes for GPT-2's vocabulary
+    assert 50257 ** 2 == 2_525_766_049
+    assert f"{50257 ** 3:.3e}" == "1.269e+14"
+
+
+def test_l01_quiz_values():
+    # Quiz 1 item bank (instructor files): sampling and chain-rule items
+    assert toy.sample([0.10, 0.80, 0.70, 0.30, 0.30]) == "contact south armor over"
+    assert toy.sample([0.10, 0.80, 0.70, 0.30, 0.30], order=1) == "contact south over"
+    F = __import__("fractions").Fraction
+    assert F(toy.sequence_prob("contact south armor over")).limit_denominator(100) == F(1, 6)
