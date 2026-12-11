@@ -130,6 +130,12 @@ def _dot(a, b):
     return sum(x * y for x, y in zip(a, b))
 
 
+def running_average(text: str):
+    """The averaging trick (L22, Example 22.1): y_t = mean of x_1..x_t, as plain lists."""
+    xs = [EMBED[w] for w in text.split()]
+    return [[sum(x[d] for x in xs[: t + 1]) / (t + 1) for d in range(2)] for t in range(len(xs))]
+
+
 def head1(text: str, causal: bool = True):
     """Run head 1 on a short transmission.
 

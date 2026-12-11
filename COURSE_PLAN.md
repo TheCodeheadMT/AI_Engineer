@@ -17,6 +17,8 @@
 
 **Toy problem environment (math through-line): the Watchtower Net.** Every hand calculation in chapters, slides, worksheets, and quizzes uses one small world: radio spot reports from Observation Post WATCHTOWER, and **WT-GPT**, a GPT-2 small enough to run by hand ($V=7$, $T=4$, $C=2$, 2 heads of size 1, 1 layer). The fixed vocabulary, six-transmission corpus (the Watchtower log), embedding table (every vector of length $\sqrt5$), and attention weights live in `gpt2_from_scratch/toy.py` and the book page `toy_environment.md`; `tests/test_toy.py` pins every number quoted in course materials. The log hides one rule (after a sector word, `armor` follows a report that began with `contact`, `over` one that began with `clear`), which a bigram model cannot learn and attention can, so the toy problem carries a story from L01 through Module 3. Lessons add their part of WT-GPT as they are written and record it in `TOY_LESSONS` and the book page.
 
+**Alignment (standing rule, 2026-12-10):** The chapter is the reference for each lesson. Slides, Examples page, worksheet, homework, quiz items and GR items are built from it, use the same Watchtower Net numbers and the same example numbers, and each maps to a chapter objective. Rules and the per-lesson matrix are in [`ALIGNMENT.md`](ALIGNMENT.md); a lesson is not done until its row has no gaps.
+
 **Pedagogical pattern for every chapter (lesson):**
 
 | Section | Purpose | TeachBook element |

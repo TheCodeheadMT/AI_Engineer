@@ -26,13 +26,12 @@ def test_weights_rows_sum_to_one_and_future_is_zero():
 
 
 def test_worked_example_22_2():
-    """The hand-computed example in the L22 chapter."""
-    q = torch.tensor([[0.0, 0, 0, 0], [0, 1, 5, 0], [1, 1, 0, 0]])
-    k = 2 * torch.eye(4)[:3]
-    v = torch.tensor([[1.0, 0], [0, 1], [1, 1]])
+    """Example 22.2 in the L22 chapter: WT-GPT head 1 on "contact north armor"."""
+    q = torch.tensor([[0.5], [1.0], [-0.5]])
+    k = v = torch.tensor([[2.0], [1.0], [2.0]])
     y, w = causal_attention(q, k, v, return_weights=True)
-    assert torch.allclose(w[1, :2], torch.tensor([0.2689, 0.7311]), atol=1e-4)
-    assert torch.allclose(y, torch.tensor([[1.0, 0], [0.2689, 0.7311], [0.5776, 0.5776]]), atol=1e-4)
+    assert torch.allclose(w[1, :2], torch.tensor([0.7311, 0.2689]), atol=1e-4)
+    assert torch.allclose(y.view(-1), torch.tensor([2.0, 1.7311, 1.5481]), atol=1e-4)
 
 
 def test_uniform_scores_give_running_average():

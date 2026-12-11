@@ -114,15 +114,15 @@ $$
 
 > **Example 22.1 - The Running Average as a Matrix Product**
 >
-> A sensor reports three readings, each a 2-dimensional feature vector:
-> $\mathbf{x}_1 = [3, 0]$, $\mathbf{x}_2 = [1, 2]$, $\mathbf{x}_3 = [2, 4]$.
+> The transmission "contact north armor" from the {ref}`Watchtower Net <watchtower-net>` is embedded with the course embedding table ②:
+> $\mathbf{x}_1 = [2, 1]$ (`contact`), $\mathbf{x}_2 = [1, 2]$ (`north`), $\mathbf{x}_3 = [2, -1]$ (`armor`). Dimension 1 is roughly *threat* and dimension 2 is roughly *place*.
 >
 > 1. Build $A$ for $T=3$: rows $[1, 0, 0]$, $[\tfrac12, \tfrac12, 0]$, $[\tfrac13, \tfrac13, \tfrac13]$.
-> 2. Row 1: $\mathbf{y}_1 = 1\cdot[3,0] = [3, 0]$.
-> 3. Row 2: $\mathbf{y}_2 = \tfrac12[3,0] + \tfrac12[1,2] = [2, 1]$.
-> 4. Row 3: $\mathbf{y}_3 = \tfrac13([3,0] + [1,2] + [2,4]) = \tfrac13[6, 6] = [2, 2]$.
+> 2. Row 1: $\mathbf{y}_1 = 1\cdot[2,1] = [2, 1]$.
+> 3. Row 2: $\mathbf{y}_2 = \tfrac12[2,1] + \tfrac12[1,2] = [1.5, 1.5]$.
+> 4. Row 3: $\mathbf{y}_3 = \tfrac13([2,1] + [1,2] + [2,-1]) = \tfrac13[5, 2] = [1.667, 0.667]$.
 >
-> **Result:** $Y = AX = \begin{bmatrix} 3 & 0 \\ 2 & 1 \\ 2 & 2 \end{bmatrix}$. Each output row summarizes only the readings received up to that time.
+> **Result:** $Y = AX = \begin{bmatrix} 2 & 1 \\ 1.5 & 1.5 \\ 1.667 & 0.667 \end{bmatrix}$. Each output row summarizes only the words received so far. At `north`, the average still carries half of `contact`'s threat, which is the information `north` needs to predict `armor`. But a fixed average gives every past word the same say, however relevant it is.
 
 ### From Fixed Weights to Learned Weights
 
@@ -192,43 +192,58 @@ GPT-2 stacks 12 such layers. Every other operation in a block (LayerNorm, the ML
 
 > **Example 22.2 - Causal Self-Attention by Hand**
 >
-> A three-token sequence has already been projected into queries, keys, and values with $d_k = 4$, so the scale is $\sqrt{4} = 2$:
+> We run **head 1** of WT-GPT, the toy GPT-2 of the {ref}`Watchtower Net <watchtower-net>`, on "contact north armor". Head 1 has head size $d_k = 1$, so every query, key, and value is a single number and the scale is $\sqrt{1} = 1$. Its projections are
 >
-> | $t$ | $\mathbf{q}_t$ | $\mathbf{k}_t$ | $\mathbf{v}_t$ |
-> |---|---|---|---|
-> | 1 | $[0,0,0,0]$ | $[2,0,0,0]$ | $[1,0]$ |
-> | 2 | $[0,1,5,0]$ | $[0,2,0,0]$ | $[0,1]$ |
-> | 3 | $[1,1,0,0]$ | $[0,0,2,0]$ | $[1,1]$ |
+> $$W_Q = \begin{bmatrix} 0 \\ \tfrac12 \end{bmatrix}, \qquad W_K = W_V = \begin{bmatrix} 1 \\ 0 \end{bmatrix}.$$
 >
-> **Step 1 - Scaled scores** $S_{ts} = \mathbf{q}_t\cdot\mathbf{k}_s / 2$:
+> The query is half the *place* coordinate ("I am a sector word: was there a threat?"), and the key and value are the *threat* coordinate ("this is my threat level, and I will pass it on").
 >
-> $$S = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 1 & 5 \\ 1 & 1 & 0 \end{bmatrix}$$
+> **Step 1 - Project** (⑥a) each embedding from Example 22.1:
 >
-> **Step 2 - Apply the mask** (upper triangle becomes $-\infty$):
+> | $t$ | word | $\mathbf{x}_t$ | $q_t$ | $k_t$ | $v_t$ |
+> |---|---|---|---|---|---|
+> | 1 | `contact` | $[2, 1]$ | $0.5$ | $2$ | $2$ |
+> | 2 | `north` | $[1, 2]$ | $1$ | $1$ | $1$ |
+> | 3 | `armor` | $[2, -1]$ | $-0.5$ | $2$ | $2$ |
 >
-> $$S + M = \begin{bmatrix} 0 & -\infty & -\infty \\ 0 & 1 & -\infty \\ 1 & 1 & 0 \end{bmatrix}$$
+> **Step 2 - Scores** (⑥c) $S_{ts} = q_t k_s$:
 >
-> **Step 3 - Row-wise softmax.**
-> * Row 1: only one allowed entry, so $[1, 0, 0]$.
-> * Row 2: $e^0 = 1$, $e^1 \approx 2.718$, sum $= 3.718$, giving $[0.269, 0.731, 0]$.
-> * Row 3: $e^1, e^1, e^0 = 2.718, 2.718, 1$, sum $= 6.437$, giving $[0.422, 0.422, 0.155]$.
+> $$S = \begin{bmatrix} 1 & 0.5 & 1 \\ 2 & 1 & 2 \\ -1 & -0.5 & -1 \end{bmatrix}$$
 >
-> **Step 4 - Weighted sum of values.**
-> * $\mathbf{y}_1 = 1\cdot[1,0] = [1, 0]$
-> * $\mathbf{y}_2 = 0.269[1,0] + 0.731[0,1] = [0.269, 0.731]$
-> * $\mathbf{y}_3 = 0.422[1,0] + 0.422[0,1] + 0.155[1,1] = [0.578, 0.578]$
+> Row 2 is `north` asking. Both `contact` and `armor` answer with a score of 2, but `armor` has not been said yet.
 >
-> **Result:** $Y = \begin{bmatrix} 1 & 0 \\ 0.269 & 0.731 \\ 0.578 & 0.578 \end{bmatrix}$.
+> **Step 3 - Mask** (⑥d): the upper triangle becomes $-\infty$.
+>
+> $$S + M = \begin{bmatrix} 1 & -\infty & -\infty \\ 2 & 1 & -\infty \\ -1 & -0.5 & -1 \end{bmatrix}$$
+>
+> **Step 4 - Row-wise softmax** (⑥e).
+> * Row 1: one allowed entry, so $[1, 0, 0]$.
+> * Row 2: $e^2, e^1 = 7.389, 2.718$, sum $10.107$, giving $[0.731, 0.269, 0]$.
+> * Row 3: $e^{-1}, e^{-0.5}, e^{-1} = 0.368, 0.607, 0.368$, sum $1.343$, giving $[0.274, 0.452, 0.274]$.
+>
+> **Step 5 - Weighted sum of values** (⑥f).
+> * $y_1 = 1 \cdot 2 = 2$
+> * $y_2 = 0.731 \cdot 2 + 0.269 \cdot 1 = 1.731$
+> * $y_3 = 0.274 \cdot 2 + 0.452 \cdot 1 + 0.274 \cdot 2 = 1.548$
+>
+> **Result:** $\mathbf{y} = [2,\ 1.731,\ 1.548]$. Unlike the uniform average of Example 22.1, `north` gives `contact` 73% of its attention, because the query–key match decided it was relevant.
+>
+> **Now change the first word.** Run the same head on "clear north over". `clear` $= [-2, 1]$ has key $-2$, so row 2 of the scores is $[-2, 1]$. The softmax gives $[0.047, 0.953]$, and
+> $y_2 = 0.047 \cdot (-2) + 0.953 \cdot 1 = 0.858$.
+>
+> The same word, `north`, now has two different outputs, 1.731 after `contact` and 0.858 after `clear`. The bigram model of Lesson 11 gave $P(\texttt{armor} \mid \texttt{north}) = \tfrac34$ both times. Attention has looked back at how the report began, which is exactly the information the Watchtower log says decides the next word.
 
 > **Example 22.3 - What Leakage Looks Like**
 >
-> Repeat Example 22.2 but *forget the mask*. Look at row 2: the scores are $[0, 1, 5]$. Token 2's query matches token 3's key very strongly.
+> Repeat Example 22.2 on "contact north armor" but *forget the mask*. Row 2 of the scores is now $[2, 1, 2]$ with nothing blocked.
 >
-> * $e^0, e^1, e^5 = 1, 2.718, 148.41$, sum $= 152.13$
-> * Weights: $[0.007, 0.018, 0.976]$
-> * $\mathbf{y}_2 = [0.982, 0.993]$, which is almost exactly $\mathbf{v}_3 = [1, 1]$.
+> * $e^2, e^1, e^2 = 7.389, 2.718, 7.389$, sum $17.496$
+> * Weights: $[0.422, 0.155, 0.422]$
+> * $y_2 = 0.422 \cdot 2 + 0.155 \cdot 1 + 0.422 \cdot 2 = 1.845$
 >
-> **Result:** Without the mask, position 2 spends 97.6% of its attention on the *future* token and essentially copies it. Row 1 also changes, from $[1, 0]$ to $[0.667, 0.667]$. If position 2 is being trained to predict token 3, the model has just been handed the answer. In practice, a validation loss that is "too good to be true" is often the first sign of a missing or transposed mask.
+> `north` now puts **42%** of its attention on `armor`, the very word it is being trained to predict. To see that the output really depends on the future, change the third word. On "contact north over" (`over` has key and value $1$), the unmasked row 2 becomes $[2, 1, 1]$, the weights $[0.576, 0.212, 0.212]$, and $y_2 = 1.576$. With the mask, $y_2 = 1.731$ for both transmissions, because the third word is never seen.
+>
+> **Result:** Without the mask, the output at position 2 changes when the word at position 3 changes. During training, position 2 is graded on predicting position 3, so the model has been handed the answer. In practice, a validation loss that is "too good to be true" is often the first sign of a missing or transposed mask.
 
 <br>
 

@@ -1,7 +1,8 @@
-// L22: Self-Attention and Causal Masking. 53-minute lesson, 11 slides.
+// L22: Self-Attention and Causal Masking. 53-minute lesson, 12 slides.
 //   0-5    ORIENT      title, where we are on the map
 //   5-9    TOY         the north -> ? problem
-//   9-13   CONCEPT     query, key, value
+//   9-11   TOY         the averaging trick, Example 22.1
+//   11-13  CONCEPT     query, key, value
 //   13-18  TOY         head 1: q, k, v and scores
 //   18-22  CONCEPT     the causal mask
 //   22-27  TOY         mask, softmax, mix: 1.731 vs 0.858
@@ -90,9 +91,35 @@ module.exports = function build() {
   s.addText("“north” must look back at earlier words, and only earlier words.", { x: MARGIN, y: 6.3, w: W - 2 * MARGIN, h: 0.5,
     fontSize: 20, bold: true, color: C.text1, margin: 0, objectName: name(3, "takeaway"), isTextBox: true });
 
+  // ---------------------------------------------------------------- 4. Averaging trick (toy), Example 22.1
+  s = d.contentSlide({ beat: "toy", title: "The simplest look-back: average the past", badge: "⑥d ⑥f", section: SEC.core,
+    notes: "[09:00–11:30] Example 22.1. The crudest way for 'north' to look back is to average every word so far.\n" +
+      "Click 1: the averaging matrix A: row t has t entries of 1/t, zeros in the future. Same triangle as the mask.\n" +
+      "Clicks 2–4: Y = AX one row at a time. Have them do row 2 before you reveal it: ½[2,1] + ½[1,2] = [1.5, 1.5].\n" +
+      "Click 5: one matrix multiply does every position at once, but every past word gets the same say. Attention keeps the triangle and learns the weights. Worksheet problem 1 is this calculation." });
+  const avgToks = ["contact", "north", "armor"];
+  d.matrix(s, { x: MARGIN, y: 2.25, cw: 0.8, ch: 0.62, fontSize: 20, label: "A   running average", buildAll: 1, colLabels: ["", "", ""],
+    values: [["1", "0", "0"], ["½", "½", "0"], ["⅓", "⅓", "⅓"]],
+    style: (r, c) => (c > r ? { color: C.accent6, fill: C.background2 } : {}) });
+  s.addText("×", { x: 3.1, y: 2.95, w: 0.45, h: 0.6, fontSize: 30, color: C.text1, align: "center", margin: 0,
+    objectName: name(1, "times"), isTextBox: true });
+  d.matrix(s, { x: 3.6, y: 2.25, cw: 0.8, ch: 0.62, fontSize: 20, rowLabels: avgToks, colLabels: ["threat", "place"], label: "X   embeddings ②",
+    values: [["2", "1"], ["1", "2"], ["2", "−1"]] });
+  s.addText("=", { x: 6.3, y: 2.95, w: 0.45, h: 0.6, fontSize: 30, color: C.text1, align: "center", margin: 0,
+    objectName: name(2, "equals"), isTextBox: true });
+  d.matrix(s, { x: 6.85, y: 2.25, cw: 1.05, ch: 0.62, fontSize: 20, colLabels: ["", ""], label: "Y = AX",
+    values: [["2", "1"], ["1.5", "1.5"], ["1.667", "0.667"]], build: (r) => r + 2,
+    style: (r) => (r === 1 ? { fill: C.background2, bold: true } : {}) });
+  s.addText([
+    ...d.math("y_t = (1/t) Σ_{s ≤ t} x_s", { fontFace: MATH_FONT, fontSize: 24, color: C.text1, breakLine: true }),
+    { text: "Row 2: ½·[2, 1] + ½·[1, 2] = [1.5, 1.5]. “north” still carries half of “contact”’s threat.", options: { fontSize: 16, color: C.accent6 } },
+  ], { x: 9.35, y: 2.2, w: 3.4, h: 2.4, margin: 0, valign: "top", paraSpaceAfter: 8, objectName: name(3, "avg note"), isTextBox: true });
+  d.card(s, { x: MARGIN, y: 4.75, w: W - 2 * MARGIN, h: 1.55, build: 5, head: "One multiply does every position, but every past word gets the same say.",
+    body: "The triangle is the same as softmax of all-zero scores with −∞ above the diagonal. Attention keeps the triangle and learns the weights." });
+
   // ---------------------------------------------------------------- 4. Q, K, V (concept)
   s = d.contentSlide({ beat: "concept", title: "Every word asks, advertises, and shares", badge: "⑥a–⑥f", section: SEC.core,
-    notes: "[09:00–13:00] The intelligence-cell picture from the chapter. Each analyst holds one report.\n" +
+    notes: "[11:30–13:00] The intelligence-cell picture from the chapter. Each analyst holds one report.\n" +
       "Clicks 1–3: the query asks, the key advertises, the value is what gets passed on. All three are learned projections of the same x, which is why it is SELF-attention.\n" +
       "Click 4: the output is a weighted average of values, and the weights come from query–key matches. Nobody is told in advance who is relevant." });
   const qkv = [
