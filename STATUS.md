@@ -13,7 +13,7 @@ The shared picture of who is building what. Read it before starting work, and up
 | Lesson | Title | Status | Owner | Branch / PR |
 | --- | --- | --- | --- | --- |
 | L01 | From Shannon to GPT-2: What Is a Language Model? | ✅ Done | TheCodeheadMT | merged |
-| L02 | Linear Algebra I: Vectors, Dot Products, and Similarity | 🚧 In progress | TheCodeheadMT | lesson-02 |
+| L02 | Linear Algebra I: Vectors, Dot Products, and Similarity | 👀 In review | TheCodeheadMT | lesson-02 (PR open) |
 | L03 | Linear Algebra II: Matrices, Tensors, and Shapes | ⬜ Open | | |
 | L04 | Calculus for Learning: Derivatives, Gradients, and the Chain Rule | ⬜ Open | | |
 | L05 | Probability & Information Theory for Language | ⬜ Open | | |
@@ -99,4 +99,5 @@ Homework, quiz and GR items are written once their last lesson is done (WORKFLOW
 
 Newest first. At the end of a working session, `/handoff` adds one dated entry with your handle: what you finished, what is half-done (and on which branch), and anything the other person needs to decide. `/resume_work` reads the latest entries.
 
+- **2026-12-11, TheCodeheadMT.** L02 built on `lesson-02` and handed over for review: chapter, notebook, examples P1–P9, Operation True Bearing worksheet, deck, Quiz 1 L02 items (instructor folder), alignment row; santa review passed in round 3. The PR includes two lesson-data edits in `tools/` (`export_explorer.py` LESSON_EXAMPLE[2], `toy_figures.py` projection figure); explorer data unchanged. HW1 (L02–L05) is written when L05 is done. Next in order: L03.
 - **2026-12-11, TheCodeheadMT.** L01 finished and merged (chapter, notebook, examples, worksheet, deck, Quiz 1 L01 items, alignment row; santa review passed). Explorer redeployed with L01 links. Repo set up for a second contributor (CLAUDE.md, CONTRIBUTING.md, this board, `/resume_work`). Next in order: L02.
