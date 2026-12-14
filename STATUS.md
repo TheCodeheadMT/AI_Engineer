@@ -14,7 +14,7 @@ The shared picture of who is building what. Read it before starting work, and up
 | --- | --- | --- | --- | --- |
 | L01 | From Shannon to GPT-2: What Is a Language Model? | ✅ Done | TheCodeheadMT | merged |
 | L02 | Linear Algebra I: Vectors, Dot Products, and Similarity | ✅ Done | TheCodeheadMT | merged |
-| L03 | Linear Algebra II: Matrices, Tensors, and Shapes | ⬜ Open | | |
+| L03 | Linear Algebra II: Matrices, Tensors, and Shapes | 🚧 In progress | TheCodeheadMT | `lesson-03` |
 | L04 | Calculus for Learning: Derivatives, Gradients, and the Chain Rule | ⬜ Open | | |
 | L05 | Probability & Information Theory for Language | ⬜ Open | | |
 | L06 | Optimization: Loss Landscapes and Gradient Descent | ⬜ Open | | |
