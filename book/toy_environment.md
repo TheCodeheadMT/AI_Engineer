@@ -85,7 +85,7 @@ In words, a word asks a question in proportion to its *place* coordinate ("was t
 |---|---|
 | L01 | Counting next-word distributions from the log, the chain rule, and sampling reports (full context vs. one word back) |
 | L02 | Lengths, dot products, cosine similarity and projection on the embedding table |
-| L03 | A batch of transmissions as a `(B, T, C)` tensor |
+| L03 | The quarter-turn map, head 1's weights as one $2 \times 3$ matrix, $XX^\top$ and $\mathbf{q}\mathbf{k}^\top$, and a batch of transmissions as a `(B, T, C)` tensor |
 | L05 | Entropy and cross-entropy of the next-word distribution |
 | L11 | Bigram counts from the log, and the `north → ?` ambiguity |
 | L12 | The bigram model as a learned $7 \times 7$ table |

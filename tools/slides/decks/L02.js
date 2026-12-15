@@ -293,6 +293,6 @@ module.exports = function build() {
   ], { x: 9.45, y: 2.05, w: 3.05, h: 2.2, margin: 0, valign: "top", paraSpaceAfter: 8, objectName: "next text", isTextBox: true });
   s.addText("Before L03: run the L02 notebook and finish the L02 practice problems.", { x: MARGIN, y: 5.9,
     w: W - 2 * MARGIN, h: 0.5, fontSize: 16, italic: true, color: C.background2, margin: 0, objectName: "homework", isTextBox: true });
-  s.addNotes("[51:00–53:00] Read the three takeaways. Preview L03: E @ E.T, all 49 dot products in one matrix product.");
+  s.addNotes("[51:00–53:00] Read the three takeaways. Preview L03: E @ contact and X @ X.T, many dot products in one matrix product.");
   return d;
 };

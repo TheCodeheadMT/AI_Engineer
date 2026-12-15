@@ -47,6 +47,22 @@ Remaining for L02:
 
 - HW1 and GR1 items for L02 are written when HW1 and GR1 are built.
 
+### L03: Linear Algebra II: Matrices, Tensors, and Shapes
+
+Built 2026-12-14. All hand calculations use the Watchtower table and the matrices `toy.ROT90`, `toy.STRETCH` and `toy.W_QKV1` (head 1's query, key and value weights as one $2 \times 3$ matrix), with `toy.matvec`, `matmul`, `transpose`, `batch`, `center` and `matmul_cost`; every quoted value is pinned in `tests/test_toy.py`. The GPT-2 shapes and parameter counts (c_attn `(768, 2304)`, 7,084,800 per block, the `(2, 4, ·)` trace) come from the run notebook; the parameter counts are also pinned as arithmetic.
+
+| Objective | Chapter | Slides | Examples page | Worksheet | HW | Quiz 1 | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| O1 Matrix–vector and matrix–matrix products, shape check, linear maps | §Matrices and Matrix–Vector Products, §Matrix Multiplication, Ex 3.1, Ex 3.2 | "A matrix times a vector…", "A quarter turn…", "Head 1's three weights in one matrix" | P1, P2, P3, P4 | WS1, WS2 | — | MC1, MC2, MC3, Matching, SA1 | ✅ |
+| O2 Transpose; tables of dot products ($XX^\top$, $QK^\top$) | §The Transpose, Ex 3.3 | "The transpose: every dot product at once" | P5, P6 | WS3 | — | MC4, MC5, Matching, SA1 | ✅ |
+| O3 Rank and shape; `(B, T, C)`; batched products and broadcasting | §Tensors, Batches and Broadcasting, Ex 3.4 | "Two transmissions in one (B, T, C) tensor" | P7 | WS4 | — | MC6, MC7, Matching, SA2 | ✅ |
+| O4 Einsum notation; multiply–add counts | §Einsum and the Cost of a Product, Ex 3.5 | "Einsum names the axes and the cost" | P8 | WS5(a) | — | MC8, Matching | ✅ |
+| O5 Linear layers ⑥a ⑥h ⑦a ⑦c ⑨; `(B, T, C)` through GPT-2; parameter counts | §GPT-2 Connection, Ex 3.6, notebook | "The linear layers are matrix products", "GPT-2: (B, T, 768) in, (B, T, 768) out" | P9 | WS5(b) | — | MC9, MC10, SA3 | ✅ |
+
+Remaining for L03:
+
+- HW1 and GR1 items for L03 are written when HW1 and GR1 are built. For HW1 (NumPy), O1, O3 and O4 fit best: products with shape checks, a batched product with broadcasting, and an einsum rewrite with its cost.
+
 ### L22: Self-Attention and Causal Masking
 
 Realigned 2026-12-10. All hand calculations use "contact north armor" and other Watchtower transmissions with WT-GPT head 1, and every quoted value is pinned in `tests/test_toy.py`.

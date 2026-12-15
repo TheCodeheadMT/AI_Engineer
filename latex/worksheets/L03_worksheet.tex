@@ -1,0 +1,110 @@
+% L03 In-class worksheet: Linear Algebra II: Matrices, Tensors, and Shapes
+% Build both PDFs:   tools/build_worksheets.sh L03   (Tectonic; writes to book/worksheets/)
+% Student version:   L03_worksheet.tex
+% Solutions version: L03_worksheet_solutions.tex  (same source, \solutionstrue)
+% course.sty lives in latex/; the build script puts it on the search path.
+\documentclass[11pt,letterpaper]{article}
+\usepackage{course}
+\renewcommand{\headtitle}{L03 Worksheet\ifsolutions\ -- Solutions\fi}
+
+\title{\textbf{\coursecode\ -- L03 Worksheet\ifsolutions\ Solutions\fi}\\[2pt]
+       \large Linear Algebra II: Matrices, Tensors, and Shapes}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5cm}
+\noindent\textbf{Name: \underline{\hspace{7cm}} \hfill Section: \underline{\hspace{3cm}}}
+
+\medskip
+\noindent\textbf{Operation Grid Square.} The TOC has logged the transmission \code{contact south armor} and wants
+WT-GPT's numbers for it before the evening brief: every product, and the shape of everything. Use the table and
+the matrices below. Write the shape of every result before you compute it.
+
+\begin{center}
+\begin{tabular}{lccccccc}
+word & \code{contact} & \code{clear} & \code{north} & \code{south} & \code{armor} & \code{over} & \code{<eot>}\\
+$\mathbf{e}$ & $[2, 1]$ & $[-2, 1]$ & $[1, 2]$ & $[-1, 2]$ & $[2, -1]$ & $[1, -2]$ & $[-1, -2]$\\
+\end{tabular}
+
+\medskip
+$F = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}, \qquad
+R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}, \qquad
+W = \begin{bmatrix} 0 & 1 & 1 \\ \tfrac12 & 0 & 0 \end{bmatrix}$\\[4pt]
+{\small The columns of $W$ are head 1's query, key and value weights.}
+\end{center}
+
+\begin{enumerate}[leftmargin=*, itemsep=1.2em]
+
+% ---------------------------------------------------------------------
+\item \textbf{Hold up a mirror (3 min).} \emph{Mirrors Example 3.1.}
+\begin{enumerate}[label=(\alph*)]
+  \item Compute $F\,\mathbf{e}_{\code{contact}}$ twice: once row by row, once as a mix of the columns of $F$.
+  \item Apply $F$ to every word. Which words swap places, and which word lands on no word?
+\end{enumerate}
+\answerspace{2.5cm}
+\begin{solution}
+(a) Rows: $[1 \cdot 2 + 0 \cdot 1,\; 0 \cdot 2 + (-1) \cdot 1] = [2, -1]$. Columns: $2\,[1, 0] + 1\,[0, -1] = [2, -1]$. Both give \code{armor}.\\
+(b) $F$ flips the sign of the place coordinate. \code{contact} $\leftrightarrow$ \code{armor}, \code{north} $\leftrightarrow$ \code{over},
+\code{south} $\leftrightarrow$ \code{<eot>}. \code{clear} goes to $[-2, -1]$, which no word owns.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{Run head 1 in one product (4 min).} \emph{Mirrors Example 3.2.}
+\begin{enumerate}[label=(\alph*)]
+  \item Write $X$ for \code{contact south armor}. Give the shapes of $X$, $W$ and $XW$.
+  \item Compute $XW$ and name what each column holds.
+  \item Compute $FR$ and $RF$. Are they equal?
+\end{enumerate}
+\answerspace{3.5cm}
+\begin{solution}
+(a) $X = \begin{bmatrix} 2 & 1 \\ -1 & 2 \\ 2 & -1 \end{bmatrix}$ is $3 \times 2$, $W$ is $2 \times 3$, so $XW$ is $3 \times 3$.\\
+(b) $XW = \begin{bmatrix} 0.5 & 2 & 2 \\ 1 & -1 & -1 \\ -0.5 & 2 & 2 \end{bmatrix}$: queries, keys, values.\\
+(c) $FR = \begin{bmatrix} 0 & -1 \\ -1 & 0 \end{bmatrix}$ and $RF = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$. Not equal: order matters.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{Every pair at once (4 min).} \emph{Mirrors Example 3.3.}
+\begin{enumerate}[label=(\alph*)]
+  \item Compute $XX\T$. Which pair of words is orthogonal?
+  \item With the query column $\vec{q}$ and key column $\vec{k}$ from problem 2, compute $S = \vec{q}\vec{k}\T$.
+  \item How does \code{south} (row 2) score \code{contact}?
+\end{enumerate}
+\answerspace{3.5cm}
+\begin{solution}
+(a) $XX\T = \begin{bmatrix} 5 & 0 & 3 \\ 0 & 5 & -4 \\ 3 & -4 & 5 \end{bmatrix}$. \code{contact} and \code{south} (dot product $0$).\\
+(b) $\vec{q} = [0.5, 1, -0.5]\T$, $\vec{k} = [2, -1, 2]\T$, \shape{3, 1} each, so
+$S = \begin{bmatrix} 1 & -0.5 & 1 \\ 2 & -1 & 2 \\ -1 & 0.5 & -1 \end{bmatrix}$.\\
+(c) $1 \cdot 2 = 2$, tied with \code{armor} for its highest. \code{armor} comes later and the causal mask of Lesson 22 hides it, so \code{south} attends to the threat word \code{contact}.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{Stack the traffic (4 min).} \emph{Mirrors Example 3.4.} Stack \code{contact south armor} and \code{clear south over}.
+\begin{enumerate}[label=(\alph*)]
+  \item Give the shape and rank of the batch, and the shape of \code{batch @ W}. How many numbers does each hold?
+  \item For each, say whether it broadcasts with the batch, and give the result's shape:
+        \shape{2, 1, 2}, \shape{3, 1}, \shape{2, 3}.
+\end{enumerate}
+\answerspace{3cm}
+\begin{solution}
+(a) \shape{2, 3, 2}, rank 3, 12 numbers. \shape{2, 3, 2} \code{@} \shape{2, 3} gives \shape{2, 3, 3}, 18 numbers.\\
+(b) \shape{2, 1, 2}: yes, \shape{2, 3, 2}; one vector per transmission, added to all its words.
+\shape{3, 1}: yes, \shape{2, 3, 2}; one number per position, added to both numbers of that word.
+\shape{2, 3}: no. From the right, $3$ against $2$ does not fit.
+\end{solution}
+
+% ---------------------------------------------------------------------
+\item \textbf{Count the work (3 min).} \emph{Mirrors Examples 3.5 and 3.6.}
+\begin{enumerate}[label=(\alph*)]
+  \item Write \code{batch @ W} as an einsum string and count its multiply--adds.
+  \item GPT-2's attention output projection \code{attn.c\_proj} maps 768 numbers to 768. How many multiply--adds on one sequence of 1024 tokens? How many parameters does it hold, with its bias?
+\end{enumerate}
+\answerspace{2.5cm}
+\begin{solution}
+(a) \code{"btc,cd->btd"}: $2 \cdot 3 \cdot 2 \cdot 3 = 36$ multiply--adds.\\
+(b) $1024 \cdot 768 \cdot 768 = 603{,}979{,}776$ multiply--adds. Parameters: $768 \cdot 768 + 768 = 590{,}592$.
+\end{solution}
+
+\end{enumerate}
+\end{document}

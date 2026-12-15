@@ -335,3 +335,164 @@ def test_l02_quiz_mc1_and_mask_count():
     s = [a + b for a, b in zip(toy.vec("clear"), toy.vec("north"))]
     assert s == [-1, 3] and abs(toy.norm(s) - 10 ** 0.5) < 1e-12
     assert 1024 * 1023 // 2 == 523_776 and 1024 ** 2 == 1_048_576
+
+
+# ---------------------------------------------------------------------------
+# L03: matrices, tensors and shapes
+# ---------------------------------------------------------------------------
+def test_l03_example_3_1_rotation_and_rows():
+    R = toy.ROT90
+    got = {w: toy.matvec(R, w) for w in toy.VOCAB}
+    assert got["contact"] == toy.vec("south")       # row view: [0*2 - 1*1, 1*2 + 0*1] = [-1, 2]
+    assert got["north"] == toy.vec("clear")
+    assert got["armor"] == toy.vec("north")
+    assert got["over"] == toy.vec("contact")
+    assert got["clear"] == toy.vec("<eot>") and got["<eot>"] == toy.vec("armor")
+    assert got["south"] == [-2, -1] and [-2, -1] not in toy.EMBED.values()   # the one word that lands on no word
+    # column view: R x = x1 * (column 1) + x2 * (column 2)
+    assert [2 * 0 + 1 * -1, 2 * 1 + 1 * 0] == [-1, 2]
+    # E @ contact (7 x 2 times 2) is Example 2.2's column of dot products
+    E = [toy.vec(w) for w in toy.VOCAB]
+    assert toy.shape(E) == (7, 2) and toy.matvec(E, "contact") == [5, -3, 4, 0, 3, 0, -4]
+
+
+def test_l03_example_3_2_matmul_qkv_and_order():
+    X = toy.embed("contact north armor")
+    assert toy.shape(X) == (3, 2) and toy.shape(toy.W_QKV1) == (2, 3)
+    assert toy.matmul(X, toy.W_QKV1) == [[0.5, 2, 2], [1, 1, 1], [-0.5, 2, 2]]
+    # columns are head 1's q, k, v (L22)
+    q, k, v, *_ = toy.head1("contact north armor")
+    assert [r[0] for r in toy.matmul(X, toy.W_QKV1)] == q and [r[1] for r in toy.matmul(X, toy.W_QKV1)] == k
+    assert toy.matmul(toy.ROT90, toy.STRETCH) == [[0, -1], [2, 0]]
+    assert toy.matmul(toy.STRETCH, toy.ROT90) == [[0, -2], [1, 0]]     # order matters
+    assert toy.matvec(toy.matmul(toy.ROT90, toy.STRETCH), "contact") == [-1, 4]
+    assert toy.matvec(toy.matmul(toy.STRETCH, toy.ROT90), "contact") == [-2, 2]
+    with pytest.raises(ValueError):
+        toy.matmul(X, X)                                              # (3, 2) @ (3, 2) does not fit
+
+
+def test_l03_example_3_3_transpose_gram_and_scores():
+    X = toy.embed("contact north armor")
+    assert toy.transpose(X) == [[2, 1, 2], [1, 2, -1]]
+    G = toy.matmul(X, toy.transpose(X))
+    assert G == [[5, 4, 3], [4, 5, 0], [3, 0, 5]] and G == toy.transpose(G)   # symmetric
+    QKV = toy.matmul(X, toy.W_QKV1)
+    q = [[r[0]] for r in QKV]
+    k = [[r[1]] for r in QKV]
+    S = toy.matmul(q, toy.transpose(k))
+    assert toy.shape(q) == (3, 1) and toy.shape(S) == (3, 3)
+    assert S == [[1, 0.5, 1], [2, 1, 2], [-1, -0.5, -1]] == toy.head1("contact north armor")[3]  # L22's S
+    # (A B)^T = B^T A^T
+    assert toy.transpose(QKV) == toy.matmul(toy.transpose(toy.W_QKV1), toy.transpose(X))
+
+
+def test_l03_example_3_4_batch_and_broadcast():
+    B = toy.batch(["contact north armor", "clear north over"])
+    assert toy.shape(B) == (2, 3, 2)
+    Y = toy.batched_matmul(B, toy.W_QKV1)
+    assert toy.shape(Y) == (2, 3, 3)
+    assert Y[1] == [[0.5, -2, -2], [1, 1, 1], [-1, 1, 1]]
+    means = [[sum(r) / 2 for r in M] for M in B]
+    assert means == [[1.5, 1.5, 0.5], [-0.5, 1.5, -0.5]]             # shape (2, 3), kept as (2, 3, 1)
+    assert toy.center(B) == [[[0.5, -0.5], [-0.5, 0.5], [1.5, -1.5]],
+                             [[-1.5, 1.5], [-0.5, 0.5], [1.5, -1.5]]]
+
+
+def test_l03_example_3_5_einsum_and_cost():
+    assert toy.matmul_cost(2, 3, 2, 3) == 36          # (2, 3, 2) @ (2, 3): B*T*C*D
+    assert toy.matmul_cost(3, 2, 3) == 18             # (3, 2) @ (2, 3)
+    assert toy.matmul_cost(1024, 768, 2304) == 1_811_939_328   # GPT-2 c_attn, one sequence
+
+
+def test_l03_example_3_6_gpt2_linear_layers():
+    C, V = 768, 50257
+    c_attn = C * 3 * C + 3 * C
+    attn_proj = C * C + C
+    c_fc = C * 4 * C + 4 * C
+    mlp_proj = 4 * C * C + C
+    assert (c_attn, attn_proj, c_fc, mlp_proj) == (1_771_776, 590_592, 2_362_368, 2_360_064)
+    assert c_attn + attn_proj + c_fc + mlp_proj == 7_084_800
+    assert 12 * 7_084_800 == 85_017_600
+    assert V * C == 38_597_376                          # lm_head reuses wte
+
+
+def test_l03_practice_values():
+    R, RT = toy.ROT90, toy.transpose(toy.ROT90)
+    assert RT == [[0, 1], [-1, 0]]
+    assert toy.matvec(RT, "contact") == toy.vec("over") and toy.matvec(RT, "north") == toy.vec("armor")
+    assert toy.matmul(R, RT) == [[1, 0], [0, 1]]
+    assert toy.matmul(R, R) == [[-1, 0], [0, -1]] and toy.matvec(toy.matmul(R, R), "north") == toy.vec("<eot>")
+    E = [toy.vec(w) for w in toy.VOCAB]
+    assert toy.matvec(E, "north") == [4, 0, 5, 3, 0, -3, -5]                       # P2
+    X = toy.embed("clear south over")
+    QKV = toy.matmul(X, toy.W_QKV1)
+    assert QKV == [[0.5, -2, -2], [1, -1, -1], [-1, 1, 1]]                         # P3
+    A, B, C = [[0] * 2] * 3, [[0] * 3] * 2, [[0] * 2] * 2                          # P4 shapes
+    assert toy.shape(toy.matmul(A, B)) == (3, 3) and toy.shape(toy.matmul(B, A)) == (2, 2)
+    assert toy.shape(toy.matmul(A, C)) == (3, 2) and toy.shape(toy.matmul(C, B)) == (2, 3)
+    for P, Q in [(C, A), (B, C)]:
+        with pytest.raises(ValueError):
+            toy.matmul(P, Q)
+    assert toy.matmul(X, toy.transpose(X)) == [[5, 4, -4], [4, 5, -5], [-4, -5, 5]]   # P5
+    q = [[r[0]] for r in QKV]
+    k = [[r[1]] for r in QKV]
+    S = toy.matmul(q, toy.transpose(k))
+    assert S == [[-1, -0.5, 0.5], [-2, -1, 1], [2, 1, -1]] == toy.head1("clear south over")[3]  # P6
+    assert 4 * 3 * 2 == 24                                                          # P7
+    assert toy.center([toy.embed("south over")]) == [[[-1.5, 1.5], [1.5, -1.5]]]
+    assert toy.matmul_cost(4, 3, 2, 3) == 72                                        # P8
+    assert toy.matmul_cost(1024, 768, 3072) == 2_415_919_104
+    X1 = toy.embed("contact north armor")
+    assert toy.matmul(toy.transpose(X1), X1) == [[9, 2], [2, 6]]
+    assert 768 * 768 + 768 == 590_592 and 3072 * 768 + 768 == 2_360_064            # P9
+    assert 8 * 1024 * 50257 == 411_705_344
+
+
+def test_l03_worksheet_values():
+    F = [[1, 0], [0, -1]]
+    got = {w: toy.matvec(F, w) for w in toy.VOCAB}
+    for a, b in [("contact", "armor"), ("north", "over"), ("south", "<eot>")]:
+        assert got[a] == toy.vec(b) and got[b] == toy.vec(a)
+    assert got["clear"] == [-2, -1]                                                 # WS1
+    X = toy.embed("contact south armor")
+    QKV = toy.matmul(X, toy.W_QKV1)
+    assert QKV == [[0.5, 2, 2], [1, -1, -1], [-0.5, 2, 2]]                         # WS2
+    assert toy.matmul(F, toy.ROT90) == [[0, -1], [-1, 0]] and toy.matmul(toy.ROT90, F) == [[0, 1], [1, 0]]
+    assert toy.matmul(X, toy.transpose(X)) == [[5, 0, 3], [0, 5, -4], [3, -4, 5]]  # WS3
+    q = [[r[0]] for r in QKV]
+    k = [[r[1]] for r in QKV]
+    assert toy.matmul(q, toy.transpose(k)) == [[1, -0.5, 1], [2, -1, 2], [-1, 0.5, -1]] \
+        == toy.head1("contact south armor")[3]
+    B = toy.batch(["contact south armor", "clear south over"])
+    assert toy.shape(B) == (2, 3, 2) and toy.shape(toy.batched_matmul(B, toy.W_QKV1)) == (2, 3, 3)  # WS4
+    assert toy.matmul_cost(2, 3, 2, 3) == 36 and toy.matmul_cost(1024, 768, 768) == 603_979_776     # WS5
+
+
+def test_l03_quiz_values():
+    D = toy.STRETCH
+    assert toy.matvec(D, "north") == [2, 2]                                          # MC2
+    X = toy.embed("clear north")
+    assert toy.matmul(X, toy.transpose(X)) == [[5, 0], [0, 5]]                       # MC5
+    assert toy.matmul_cost(2, 4, 3, 5) == 120                                        # MC8
+    assert 768 * 3072 + 3072 == 2_362_368                                            # MC9
+    X = toy.embed("north over")
+    QKV = toy.matmul(X, toy.W_QKV1)
+    assert QKV == [[1, 1, 1], [-1, 1, 1]]                                            # SA1
+    q = [[r[0]] for r in QKV]
+    k = [[r[1]] for r in QKV]
+    assert toy.matmul(q, toy.transpose(k)) == [[1, 1], [-1, -1]] == toy.head1("north over", causal=False)[3]
+
+
+def test_l03_counts_and_broadcasts():
+    import numpy as np
+    assert toy.matmul_cost(3, 3, 1) == 9 and 2 * 3 * 2 == 12 and 2 * 3 * 3 == 18     # Ex 3.4, 3.5, WS4
+    bs = np.broadcast_shapes
+    assert bs((2, 3, 2), (2, 3, 1)) == (2, 3, 2)                                       # Ex 3.4 step 4
+    assert bs((4, 3, 2), (3, 2)) == bs((4, 3, 2), (4, 3, 1)) == bs((4, 3, 2), (2,)) == (4, 3, 2)   # P7(b)
+    assert bs((2, 3, 2), (2, 1, 2)) == bs((2, 3, 2), (3, 1)) == (2, 3, 2)              # WS4(b)
+    assert bs((4, 3, 2), (1, 3, 1)) == (4, 3, 2)                                       # quiz MC7
+    assert bs((3, 4, 2), (3, 4, 1)) == (3, 4, 2)                                       # quiz SA2 fix
+    for a, b in [((2, 3, 2), (2, 2)), ((4, 3, 2), (4, 3)), ((2, 3, 2), (2, 3)),
+                 ((4, 3, 2), (4, 2)), ((4, 3, 2), (2, 3)), ((4, 3, 2), (4, 2, 1)), ((3, 4, 2), (3, 4))]:
+        with pytest.raises(ValueError):
+            bs(a, b)

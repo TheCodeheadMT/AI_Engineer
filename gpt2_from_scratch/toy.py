@@ -198,6 +198,69 @@ def nearest(word: str) -> list[tuple[str, float]]:
 
 
 # ---------------------------------------------------------------------------
+# L03: matrices, tensors and shapes, as nested lists so that every entry can
+# be checked by hand. A matrix is a list of rows; a (B, T, C) tensor is a list
+# of B matrices, each T x C.
+# ---------------------------------------------------------------------------
+ROT90 = [[0, -1], [1, 0]]  # a quarter turn counter-clockwise (L03, Example 3.1)
+STRETCH = [[2, 0], [0, 1]]  # doubles the threat coordinate (L03, Example 3.2)
+# Head 1's three weight vectors (below) side by side as the columns of one C x 3
+# matrix, the way GPT-2 stores W_Q, W_K, W_V in one layer c_attn (L03, Example 3.2).
+W_QKV1 = [[0.0, 1.0, 1.0], [0.5, 0.0, 0.0]]
+
+
+def shape(t) -> tuple:
+    """Shape of a nested list: (T, C) for a matrix, (B, T, C) for a batch."""
+    return (len(t),) + shape(t[0]) if isinstance(t, list) else ()
+
+
+def matvec(A, x) -> list[float]:
+    """A x: one dot product of each row of A with x (L03, Example 3.1)."""
+    return [dot(row, x) for row in A]
+
+
+def transpose(A) -> list[list[float]]:
+    """A^T: rows become columns (L03, Example 3.3)."""
+    return [list(col) for col in zip(*A)]
+
+
+def matmul(A, B) -> list[list[float]]:
+    """A B: entry (i, j) is row i of A dot column j of B. Needs cols(A) = rows(B)."""
+    if len(A[0]) != len(B):
+        raise ValueError(f"shapes {shape(A)} and {shape(B)} do not fit")
+    cols = transpose(B)
+    return [[dot(row, col) for col in cols] for row in A]
+
+
+def embed(text: str) -> list[list[float]]:
+    """The T x C matrix X of a transmission: one embedding row per word."""
+    return [vec(w) for w in text.split()]
+
+
+def batch(texts: list[str]) -> list[list[list[float]]]:
+    """Stack B transmissions of the same length into a (B, T, C) tensor (L03, Example 3.4)."""
+    return [embed(t) for t in texts]
+
+
+def batched_matmul(X, W) -> list:
+    """(B, T, C) @ (C, D) -> (B, T, D): the same W applied to every row of every sequence."""
+    return [matmul(M, W) for M in X]
+
+
+def center(X) -> list:
+    """Subtract each token's mean over C: (B, T, C) minus a broadcast (B, T, 1) (L03, Example 3.4)."""
+    return [[[x - sum(row) / len(row) for x in row] for row in M] for M in X]
+
+
+def matmul_cost(*dims: int) -> int:
+    """Multiply-adds for (..., n) @ (n, d): the product of all the sizes (L03, Example 3.5)."""
+    out = 1
+    for d in dims:
+        out *= d
+    return out
+
+
+# ---------------------------------------------------------------------------
 # ⑥ Attention head 1 of WT-GPT (head size 1, so the scale sqrt(hs) = 1).
 #   query = half the "place" coordinate:  a sector word asks "was there a threat?"
 #   key   = the "threat" coordinate:      every word advertises its threat level
@@ -213,7 +276,7 @@ HEAD1 = {
 TOY_LESSONS = {
     "L01": "Vocabulary, the log; next-word distributions, the chain rule, and sampling by counting",
     "L02": "Embedding table: norms, dot products, cosine similarity (= dot / 5), projection, orthogonal and opposite words",
-    "L03": "Shapes: a batch of transmissions as a (B, T, C) tensor",
+    "L03": "Matrices and shapes: the quarter-turn map, head 1 as one (C, 3) matrix, X X^T and q k^T, a batch of transmissions as a (B, T, C) tensor",
     "L05": "Entropy and cross-entropy of the next-word distribution",
     "L11": "Bigram counts from the log; the north -> ? ambiguity",
     "L12": "The bigram model as a 7 x 7 learned table",
