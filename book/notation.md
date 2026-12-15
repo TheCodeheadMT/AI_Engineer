@@ -55,6 +55,22 @@ The GPT-2 course map.
 | `wte`, `wpe` | GPT-2's token embedding ② $(50{,}257 \times 768)$ and position embedding ③ $(1024 \times 768)$ |
 | `a @ b` | Dot product of two vectors in NumPy and PyTorch |
 
+(notation-l03)=
+## L03: Linear Algebra II: Matrices, Tensors, and Shapes
+
+| Notation | Definition |
+| --- | --- |
+| $A \in \mathbb{R}^{m \times n}$ | A matrix with $m$ rows and $n$ columns (upper case); $A_{ij}$ is the entry in row $i$, column $j$ |
+| $A\mathbf{x}$ | Matrix–vector product: entry $i$ is row $i$ of $A$ dotted with $\mathbf{x}$; $(m \times n)(n) \to (m)$ |
+| $AB$ | Matrix product: $(AB)_{ij} = \sum_k A_{ik} B_{kj}$; $(m \times n)(n \times p) \to (m \times p)$ |
+| $A^\top$ | Transpose: $(A^\top)_{ij} = A_{ji}$; $(AB)^\top = B^\top A^\top$ |
+| $X \in \mathbb{R}^{T \times C}$ | A sequence as a matrix: one row per token |
+| `(B, T, C)` | Shape of a batch: $B$ sequences, $T$ tokens each, $C$ numbers per token |
+| $R$, $D$, $W$ | The Watchtower quarter turn, stretch, and head 1's $2 \times 3$ query–key–value matrix (Examples 3.1–3.2) |
+| $\mathbf{x}W + \mathbf{b}$ | A linear layer with weight matrix $W$ and bias $\mathbf{b}$ |
+| `A @ B`, `A.T` | Matrix (or batched) product and transpose in NumPy and PyTorch |
+| `"btc,cd->btd"` | Einsum string: the letter missing from the output (`c`) is summed |
+
 (notation-l22)=
 ## L22: Self-Attention and Causal Masking
 

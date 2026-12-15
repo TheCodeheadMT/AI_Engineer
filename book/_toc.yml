@@ -15,6 +15,8 @@ parts:
       sections:
       - file: lessons/02/linear_algebra_i_vectors_dot_nb.ipynb
     - file: lessons/03/linear_algebra_ii_matrices_tensors.md
+      sections:
+      - file: lessons/03/linear_algebra_ii_matrices_tensors_nb.ipynb
     - file: lessons/04/calculus_learning_derivatives_gradients_chain.md
     - file: lessons/05/probability_information_theory_language.md
     - file: lessons/06/optimization_loss_landscapes_gradient_descent.md
@@ -71,6 +73,7 @@ parts:
     chapters:
     - file: exercises/L01.md
     - file: exercises/L02.md
+    - file: exercises/L03.md
     - file: exercises/L22.md
   - caption: Reference
     chapters:

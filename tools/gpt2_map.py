@@ -480,7 +480,7 @@ def build() -> Map:
 LESSONS: dict[int, tuple[str, list[str], str]] = {
     1: ("full", ["softmax_out", "objective"], "The whole model we will build. Its job: a probability distribution over the next token."),
     2: ("full", ["tok_emb", "pos_emb", "scores"], "Tokens become vectors; attention compares them with dot products."),
-    3: ("full", ["weights"], "Every blue box is a matrix multiply; shapes are written beside every arrow."),
+    3: ("full", ["weights"], "Linear layers are matrix products; shapes are written beside every arrow."),
     4: ("A", ["objective", "train_loop"], "Gradients of the loss flow back through every component."),
     5: ("A_top", ["softmax_out", "objective"], "The model's output is a probability distribution; the loss is cross-entropy."),
     6: ("A", ["objective", "train_loop"], "Gradient descent is the training loop ⑫."),
